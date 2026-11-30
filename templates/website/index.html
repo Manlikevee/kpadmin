@@ -429,7 +429,14 @@ Hidden when the gallery is empty, or when a "gallery" section row exists and is 
 
     previous.addEventListener('click', function () { move(-1); });
     next.addEventListener('click', function () { move(1); });
-    viewport.addEventListener('scroll', normalize, { passive: true });
+    /* Re-centre only once scrolling has settled: jumping mid-way cancels the smooth scroll,
+       which made the previous arrow bounce back on some slides. Dragging still wraps live. */
+    var settle = null;
+    viewport.addEventListener('scroll', function () {
+        if (viewport.classList.contains('is-dragging')) { normalize(); return; }
+        clearTimeout(settle);
+        settle = setTimeout(normalize, 140);
+    }, { passive: true });
     viewport.addEventListener('keydown', function (event) {
         if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); }
         if (event.key === 'ArrowRight') { event.preventDefault(); move(1); }
