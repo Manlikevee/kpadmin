@@ -2,8 +2,13 @@
 {% load static %}
 {% block title %}KP Global · Come as you are{% endblock %}
 {% block description %}KP Global church. Join us for worship, sermons, events and community.{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'site/home-gallery.css' %}?v=20261130">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'site/home-gallery.css' %}?v=20261130"><link rel="stylesheet" href="{% static 'site/home-devotional-bar.css' %}?v=20261130">{% endblock %}
 {% block content %}
+{% if devotional and website_sections.home_devotional.is_visible %}<a class="kp-dev" href="{% url 'core:devotionals' %}">
+    <span class="kp-dev__label">{{ website_sections.home_devotional.content.caption|default:"Today’s devotional" }}</span>
+    <span class="kp-dev__ref">{{ devotional.scripture_ref|default:devotional.title }}</span>
+    <span class="kp-dev__go">{{ website_sections.home_devotional.content.bar_link|default:"Read" }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+</a>{% endif %}
 
 <style>
     .kp-dev {
@@ -286,17 +291,6 @@ Hidden when the gallery is empty, or when a "gallery" section row exists and is 
     </div>
 </section>{% endif %}
 
-{% if devotional and website_sections.home_devotional.is_visible %}<section class="sec verse" data-reveal>
-    <div class="wrap">
-        <blockquote>{{ devotional.scripture_text|default:devotional.title }}</blockquote>
-        <cite>{{ devotional.scripture_ref }} · {{ website_sections.home_devotional.content.caption|default:"Today’s devotional" }}</cite><a class="btn btn-p"
-            href="{% url 'core:devotionals' %}">{{ website_sections.home_devotional.content.read_link|default:"Read today’s devotional" }} <svg class="i" viewBox="0 0 24 24"
-                aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg></a>
-    </div>
-</section>{% endif %}
-
 <section class="wisdom" aria-labelledby="wisdom-title" data-reveal {% if not website_sections.home_wisdom.is_visible %}hidden{% endif %}>
     <div class="wrap wisdom__grid">
         <div class="wisdom__copy">
@@ -464,7 +458,14 @@ Hidden when the gallery is empty, or when a "gallery" section row exists and is 
 
     previous.addEventListener('click', function () { move(-1); });
     next.addEventListener('click', function () { move(1); });
-    viewport.addEventListener('scroll', normalize, { passive: true });
+    /* Re-centre only once scrolling has settled: jumping mid-way cancels the smooth scroll,
+       which made the previous arrow bounce back on some slides. Dragging still wraps live. */
+    var settle = null;
+    viewport.addEventListener('scroll', function () {
+        if (viewport.classList.contains('is-dragging')) { normalize(); return; }
+        clearTimeout(settle);
+        settle = setTimeout(normalize, 140);
+    }, { passive: true });
     viewport.addEventListener('keydown', function (event) {
         if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); }
         if (event.key === 'ArrowRight') { event.preventDefault(); move(1); }
