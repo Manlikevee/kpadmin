@@ -1,0 +1,10 @@
+/* Homepage: today's devotional as a slim bar under the menu (Tunmise, 30 Nov 2026).
+   Self-contained: uses the site's existing colour variables and changes no existing rule. */
+.kp-dev { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; min-height: 44px; padding: 10px 20px; background: var(--brand); color: var(--brand-ink); font-weight: 600; font-size: 15px; line-height: 1.3; text-decoration: none; animation: kp-dev-in .6s ease both }
+.kp-dev__label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase }
+.kp-dev__go { display: inline-flex; align-items: center; gap: 6px; text-decoration: underline; text-underline-offset: 3px }
+.kp-dev__go svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2 }
+.kp-dev:hover .kp-dev__go { text-decoration-thickness: 2px }
+.kp-dev:focus-visible { outline: 3px solid var(--brand-ink); outline-offset: -5px; border-radius: 0 }
+@keyframes kp-dev-in { from { opacity: 0; transform: translateY(-100%) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) { .kp-dev { animation: none } }
