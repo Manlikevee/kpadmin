@@ -489,6 +489,7 @@ details[open] > summary::after { transform: rotate(45deg) }
   .times-arrow .i { width: 18px; height: 18px }
   .times-track .time { flex-basis: 100% }
   .time { padding: 18px 14px; grid-template-columns: minmax(3.8rem, max-content) minmax(0, 1fr); gap: 12px }
+  .time .d { font-size: clamp(1.2rem, 5vw, 1.45rem); line-height: 1.1; white-space: nowrap }
   .time + .time { border-top: 0 }
   .cards3, .tiles, .quotes, .fgrid2 { grid-template-columns: 1fr }
   .q { padding: 24px 0; border-inline-start: 0; border-top: 1px solid var(--line) }
@@ -598,4 +599,3 @@ details[open] > summary::after { transform: rotate(45deg) }
   .evangelism-flame { width: 150px }
   .evangelism-values li { grid-template-columns: 1.8rem 1fr; gap: .65rem; padding-block: 1rem }
 }
-

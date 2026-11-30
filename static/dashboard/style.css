@@ -604,3 +604,18 @@ html, body { max-width: 100%; overflow-x: hidden }
 .inline-form { display: inline }
 .inline-form .btn { cursor: pointer }
 @media (max-width: 860px) { .scroll { overflow-x: auto } }
+
+
+@media (max-width: 720px) {
+    .time + .time
+Specificity: (0,2,0)
+ {
+        border-top: 0;
+    }
+}
+
+@media (max-width: 720px) {
+    .times-track .time {
+        flex-basis: 100%;
+    }
+}
