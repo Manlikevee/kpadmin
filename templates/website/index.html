@@ -2,6 +2,7 @@
 {% load static %}
 {% block title %}KP Global · Come as you are{% endblock %}
 {% block description %}KP Global church. Join us for worship, sermons, events and community.{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'site/home-gallery.css' %}?v=20261130">{% endblock %}
 {% block content %}
 
 <section class="hero dk" data-reveal {% if not website_sections.home_hero.is_visible %}hidden{% endif %}>
@@ -226,6 +227,29 @@
             </a>{% empty %}<p class="lead">{{ website_sections.home_events.content.empty_text|default:"No upcoming events yet. Check back soon." }}</p>{% endfor %}</div>
     </div>
 </section>
+
+{% comment %}Campus gallery strip (Tunmise): up to 5 newest photos per campus, with a campus switcher.
+Hidden when the gallery is empty, or when a "gallery" section row exists and is switched off.{% endcomment %}
+{% if campus_gallery %}<section class="sec alt kp-campus" aria-labelledby="campusTitle" data-reveal {% if website_sections.home_gallery and not website_sections.home_gallery.is_visible %}hidden{% endif %}>
+    <div class="wrap">
+        <div class="sec-head">
+            <div>
+                <h2 id="campusTitle">{{ website_sections.home_gallery.content.title|default:"Across our campuses" }}</h2>
+                <p>{{ website_sections.home_gallery.content.subtitle|default:"Recent moments from our services." }}</p>
+            </div><a class="link" href="{% url 'core:gallery' %}">{{ website_sections.home_gallery.content.link|default:"Full gallery" }} <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+        </div>
+        {% if campus_gallery|length > 1 %}<div class="kp-campus__tabs" role="group" aria-label="Choose a campus">
+            {% for g in campus_gallery %}<button type="button" class="kp-chip" data-campus-tab="{{ forloop.counter0 }}" aria-controls="campusPanel{{ forloop.counter0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ g.name }}</button>{% endfor %}
+        </div>{% endif %}
+        <div aria-live="polite">
+        {% for g in campus_gallery %}
+        <ul class="kp-campus__grid" id="campusPanel{{ forloop.counter0 }}" aria-label="{{ g.name }} photos" data-count="{{ g.photos|length }}" data-campus-panel="{{ forloop.counter0 }}" {% if not forloop.first %}hidden{% endif %}>
+            {% for p in g.photos %}<li class="kp-shot"><img src="{{ p.image.url }}" alt="{% if g.campus %}Photo from {{ g.name }}{% else %}Recent photo{% endif %}" loading="lazy" decoding="async"></li>{% endfor %}
+        </ul>
+        {% endfor %}
+        </div>
+    </div>
+</section>{% endif %}
 
 {% if devotional and website_sections.home_devotional.is_visible %}<section class="sec verse" data-reveal>
     <div class="wrap">
@@ -452,4 +476,5 @@
     requestAnimationFrame(centerOnOriginals);
 })();
 </script>
+<script src="{% static 'site/home-gallery.js' %}?v=20261130"></script>
 {% endblock %}

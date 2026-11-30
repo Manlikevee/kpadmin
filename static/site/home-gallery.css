@@ -1,0 +1,33 @@
+/* Homepage campus gallery strip (Tunmise, 30 Nov 2026).
+   Self-contained: uses the site's existing colour variables and changes no existing rule.
+   All motion switches off under prefers-reduced-motion. */
+
+.kp-campus__tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px }
+.kp-chip { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, currentColor 30%, transparent); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer }
+.kp-chip:hover { border-color: var(--brand) }
+.kp-chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #1a1208 }
+
+/* One row on wide screens: every photo the same size, however many there are (1 to 5) */
+.kp-campus__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: clamp(200px, 21vw, 300px); gap: 12px }
+.kp-campus__grid[hidden] { display: none }
+.kp-campus__grid[data-count="1"] { grid-auto-columns: minmax(0, 520px) }
+.kp-campus__grid[data-count="2"] { grid-auto-columns: minmax(0, 420px) }
+.kp-shot { overflow: hidden; border-radius: 16px; background: var(--sunk) }
+.kp-shot img { display: block; width: 100%; height: 100%; object-fit: cover }
+
+/* Swap: the new campus's photos slide up into place one after another */
+.kp-campus__grid.is-swap li { animation: kp-rise .75s cubic-bezier(.2, .7, .2, 1) both }
+.kp-campus__grid.is-swap li:nth-child(2) { animation-delay: .09s }
+.kp-campus__grid.is-swap li:nth-child(3) { animation-delay: .18s }
+.kp-campus__grid.is-swap li:nth-child(4) { animation-delay: .27s }
+.kp-campus__grid.is-swap li:nth-child(5) { animation-delay: .36s }
+@keyframes kp-rise { from { opacity: 0; transform: translateY(36px) scale(.96) } to { opacity: 1; transform: none } }
+
+@media (max-width: 900px) {
+  .kp-campus__grid, .kp-campus__grid[data-count] { grid-auto-flow: row; grid-template-columns: 1fr 1fr; grid-template-rows: none; grid-auto-rows: min(40vw, 240px); grid-auto-columns: auto }
+  .kp-campus__grid[data-count="1"] { grid-template-columns: 1fr; grid-auto-rows: min(60vw, 320px) }
+  .kp-campus__grid[data-count="3"] li:first-child, .kp-campus__grid[data-count="5"] li:first-child { grid-column: span 2 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kp-campus__grid.is-swap li { animation: none }
+}

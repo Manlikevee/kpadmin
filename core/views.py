@@ -86,8 +86,41 @@ class HomeView(Page):
             branches=Branch.objects.filter(is_active=True)[:3],
             branch_total=Branch.objects.filter(is_active=True).count(),
             ministries=Ministry.objects.filter(is_active=True).select_related("branch")[:6],
+            campus_gallery=campus_gallery(),
         )
         return ctx
+
+
+def campus_gallery(per_campus=5):
+    """Homepage gallery strip: an "All" group, then one group per active campus that has photos,
+    up to `per_campus` photos each. "All" is a mix: the newest photo from each campus first, so
+    every campus is represented (up to six campuses), then their next photos in turn, then photos
+    with no campus. Two queries, whatever the number of campuses."""
+    from django.db.models import F, Window
+    from django.db.models.functions import RowNumber
+
+    newest = [F("uploaded_at").desc(), F("pk").desc()]
+    latest = list(GalleryImage.objects.order_by("-uploaded_at", "-pk")[: per_campus * 2])
+    if not latest:
+        return []
+    ranked = (
+        GalleryImage.objects.filter(branch__is_active=True)
+        .select_related("branch")
+        .annotate(rank=Window(RowNumber(), partition_by=F("branch_id"), order_by=newest))
+        .filter(rank__lte=per_campus)
+        .order_by("branch__name", "-uploaded_at", "-pk")
+    )
+    campuses = {}
+    for photo in ranked:
+        campuses.setdefault(photo.branch.name, []).append(photo)
+    size = max(per_campus, min(len(campuses), 6))
+    by_recency = sorted(campuses.values(), key=lambda photos: (photos[0].uploaded_at, photos[0].pk), reverse=True)
+    mixed = [photos[i] for i in range(per_campus) for photos in by_recency if i < len(photos)][:size]
+    seen = {p.pk for p in mixed}
+    mixed += [p for p in latest if p.pk not in seen][: size - len(mixed)]
+    groups = [{"name": name, "campus": True, "photos": photos} for name, photos in campuses.items()]
+    groups.sort(key=lambda g: -len(g["photos"]))  # fullest campus first; ties stay alphabetical
+    return [{"name": "All", "campus": False, "photos": mixed}] + groups
 
 
 class AboutView(Page):
