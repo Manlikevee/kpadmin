@@ -10,6 +10,7 @@ urlpatterns = [
     path("evangelism/", views.EvangelismView.as_view(), name="evangelism"),
     path("contact/", views.ContactView.as_view(), name="contact"),
     path("new-here/", views.NewHereView.as_view(), name="new_here"),
+    path("shuttle/", views.ShuttleView.as_view(), name="shuttle"),
     path("ministries/", views.MinistriesView.as_view(), name="ministries"),
     path("ministries/<int:pk>/", views.MinistryDetailView.as_view(), name="ministry_detail"),
     path("gallery/", views.GalleryView.as_view(), name="gallery"),

@@ -15,7 +15,7 @@ from church.models import Branch, Devotional, Event, GalleryImage, Ministry, Pra
 from sermons.views import overlay_notes
 from sermons.youtube import get_service
 
-from .forms import ContactForm, PublicPrayerForm, PublicPraiseForm, VisitForm
+from .forms import ContactForm, PublicPrayerForm, PublicPraiseForm, ShuttleRequestForm, VisitForm
 
 
 def public_events():
@@ -308,6 +308,21 @@ class NewHereView(FormPage):
     def prepare(self, request, obj):
         obj.kind = "visit"
         obj.subject = "Plan a visit"
+
+
+class ShuttleView(FormPage):
+    template_name = "website/shuttle.html"
+    form_class = ShuttleRequestForm
+    success_message = "Thanks — your shuttle request has been received. Our team will be in touch."
+    success_url = "core:shuttle"
+    nav = "shuttle"
+
+    def ctx(self, form):
+        return {**super().ctx(form), "branches": Branch.objects.filter(is_active=True)}
+
+    def prepare(self, request, obj):
+        obj.kind = "shuttle"
+        obj.subject = "Shuttle request"
 
 
 class PrayerView(FormPage):

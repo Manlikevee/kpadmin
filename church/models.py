@@ -543,6 +543,7 @@ class ContactMessage(TimeStamped):
         CONTACT = "contact", "Contact"
         VISIT = "visit", "Plan a visit"
         SUBSCRIBE = "subscribe", "Newsletter"
+        SHUTTLE = "shuttle", "Shuttle request"
 
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.CONTACT)
     name = models.CharField(max_length=120)

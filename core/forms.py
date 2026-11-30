@@ -49,6 +49,25 @@ class VisitForm(forms.ModelForm):
         labels = {"message": "Anything we should know? (optional)"}
 
 
+class ShuttleRequestForm(forms.ModelForm):
+    class Meta:
+        model = ContactMessage
+        fields = ("name", "email", "phone", "branch")
+        labels = {"name": "Full name", "email": "Email address", "phone": "Phone number", "branch": "Your campus"}
+        widgets = {
+            "name": forms.TextInput(attrs={"autocomplete": "name", "placeholder": "Your name"}),
+            "email": forms.EmailInput(attrs={"autocomplete": "email", "placeholder": "you@example.com"}),
+            "phone": forms.TelInput(attrs={"autocomplete": "tel", "placeholder": "+44 …"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["branch"].queryset = self.fields["branch"].queryset.filter(is_active=True)
+        self.fields["branch"].required = True
+        self.fields["branch"].empty_label = "Select your campus"
+        self.fields["phone"].required = True
+
+
 class PublicPrayerForm(forms.ModelForm):
     class Meta:
         model = PrayerRequest
