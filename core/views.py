@@ -59,6 +59,8 @@ class HomeView(Page):
             event.start_at = occurrence
             event.is_weekly = event.repeat == Event.Repeat.WEEKLY
             upcoming_events.append(event)
+            if event.online_only:
+                continue
             next_occurrence = event.next_service_occurrence(after=now)
             occurrences_to_show = (52 if event.repeat == Event.Repeat.WEEKLY else
                                    24 if event.repeat == Event.Repeat.MONTHLY else 1)

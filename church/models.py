@@ -228,6 +228,8 @@ class Event(TimeStamped):
                                help_text="Leave empty for an event shown to every branch.")
     kind = models.CharField(max_length=12, choices=Kind.choices, default=Kind.OTHER)
     location = models.CharField(max_length=200, blank=True)
+    online_only = models.BooleanField(default=False, help_text="Show this event in the online event banner, not the homepage countdown.")
+    online_url = models.URLField(max_length=500, blank=True, help_text="The link visitors should use to join this online event.")
     start_at = models.DateTimeField(db_index=True)
     end_at = models.DateTimeField(null=True, blank=True)
     repeat = models.CharField(max_length=8, choices=Repeat.choices, default=Repeat.NONE)

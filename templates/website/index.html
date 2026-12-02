@@ -258,7 +258,7 @@
         <div>{% for e in events %}<a class="ev" href="{% url 'core:event' e.pk %}">
                 <div class="dt">{{ e.start_at|date:"d" }}<small>{{ e.start_at|date:"M" }}</small></div>
                 <div>
-                    <h3>{{ e.title }}{% if e.is_weekly %} <span class="tagx">Weekly</span>{% endif %}</h3>
+                    <h3>{{ e.title }}{% if e.is_weekly %} <span class="tagx">Weekly</span>{% endif %}{% if e.online_only %} <span class="tagx">Online</span>{% endif %}</h3>
                     <div class="meta">{{ e.start_at|date:"D, j M" }} · {{ e.start_at|time:"g:i A" }}{% if e.location %} · {{ e.location }}{% endif %}{% if e.branch %} · {{ e.branch.name }}{% endif %}
                     </div>
                 </div><span class="go"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">

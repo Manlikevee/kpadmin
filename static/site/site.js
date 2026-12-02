@@ -253,6 +253,29 @@ if (cd) {
   }
 })();
 
+/* Online-only event banner opens and closes around its scheduled event time. */
+(function () {
+  var banner = document.getElementById('onlineEventBanner');
+  if (!banner) return;
+  var showAt = Date.parse(banner.getAttribute('data-online-show') || '');
+  var startAt = Date.parse(banner.getAttribute('data-online-start') || '');
+  var endAt = Date.parse(banner.getAttribute('data-online-end') || '');
+  var label = banner.querySelector('[data-online-label]');
+  function update() {
+    var now = Date.now();
+    var active = !isNaN(showAt) && !isNaN(endAt) && now >= showAt && now <= endAt;
+    banner.hidden = !active;
+    if (active) {
+      var started = now >= startAt;
+      banner.classList.toggle('soon', !started);
+      if (label) label.textContent = started ? 'JOIN ONLINE NOW' : 'UPCOMING ONLINE';
+    }
+    var next = now < showAt ? showAt : now < startAt ? startAt : endAt + 1000;
+    if (next > now) window.setTimeout(update, Math.min(next - now, 2147480000));
+  }
+  update();
+})();
+
 /* Live status only polls during a scheduled event window. */
 (function () {
   var b = document.getElementById('liveBanner'); if (!b || !window.fetch) return;

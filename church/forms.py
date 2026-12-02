@@ -132,15 +132,21 @@ class PastorForm(forms.ModelForm):
 
 
 class EventForm(ScopedForm):
-    side_fields = ("status", "kind", "repeat")
+    side_fields = ("status", "kind", "repeat", "online_only", "online_url")
     start_at = dt_field(required=True, label="Starts")
     end_at = dt_field(label="Ends (optional)")
 
     class Meta:
         model = Event
         fields = ("title", "start_at", "end_at", "location", "branch", "description", "capacity",
-                  "status", "kind", "repeat")
+                  "status", "kind", "repeat", "online_only", "online_url")
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("online_only") and not cleaned.get("online_url"):
+            self.add_error("online_url", "Add the link people should use to join this online event.")
+        return cleaned
 
 
 class RotaForm(forms.ModelForm):
