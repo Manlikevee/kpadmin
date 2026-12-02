@@ -470,7 +470,10 @@ class EventList(EventMixin, ManagedListView):
 
     def get_context_data(self, **kw):
         ctx = super().get_context_data(**kw)
-        ctx["weekly"] = self.get_scoped_queryset().filter(repeat="weekly", status="confirmed")[:6]
+        ctx["recurring"] = self.get_scoped_queryset().filter(
+            repeat__in=(Event.Repeat.DAILY, Event.Repeat.WEEKLY, Event.Repeat.MONTHLY),
+            status=Event.Status.CONFIRMED,
+        )[:6]
         ctx["showing_past"] = bool(self.request.GET.get("past"))
         return ctx
 

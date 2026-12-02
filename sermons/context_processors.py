@@ -19,15 +19,13 @@ def live_stream(request):
             status=Event.Status.CONFIRMED,
             online_only=True,
         ).only("title", "start_at", "end_at", "repeat", "online_url"):
-            if event.repeat == Event.Repeat.NONE:
-                occurrence = event.start_at
-            else:
-                occurrence = event.next_service_occurrence(after=now - timedelta(hours=1))
+            duration = (event.end_at - event.start_at) if event.end_at else timedelta(hours=2)
+            occurrence = (event.start_at if event.repeat == Event.Repeat.NONE else
+                          event.next_service_occurrence(after=now - duration))
             if not occurrence:
                 continue
-            duration = (event.end_at - event.start_at) if event.end_at else timedelta(hours=2)
             ends_at = occurrence + duration
-            show_at = occurrence - timedelta(hours=1)
+            show_at = occurrence
             if ends_at >= now:
                 online_candidates.append((occurrence, ends_at, show_at, event))
         if online_candidates:

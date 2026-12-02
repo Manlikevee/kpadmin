@@ -2,7 +2,6 @@
 from datetime import timedelta
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from django.conf import settings
 from django.contrib import messages
 from django.db.models import Q
 from django.http import Http404, JsonResponse
@@ -58,11 +57,13 @@ class HomeView(Page):
                 continue
             event.start_at = occurrence
             event.is_weekly = event.repeat == Event.Repeat.WEEKLY
+            event.is_daily = event.repeat == Event.Repeat.DAILY
             upcoming_events.append(event)
             if event.online_only:
                 continue
             next_occurrence = event.next_service_occurrence(after=now)
-            occurrences_to_show = (52 if event.repeat == Event.Repeat.WEEKLY else
+            occurrences_to_show = (365 if event.repeat == Event.Repeat.DAILY else
+                                   52 if event.repeat == Event.Repeat.WEEKLY else
                                    24 if event.repeat == Event.Repeat.MONTHLY else 1)
             for _ in range(occurrences_to_show):
                 if not next_occurrence:
@@ -82,7 +83,7 @@ class HomeView(Page):
             weekly_events=public_events().filter(repeat=Event.Repeat.WEEKLY).order_by("start_at"),
             countdown_events=countdown_events,
             next_event=countdown_events[0] if countdown_events else None,
-            site_timezone=settings.TIME_ZONE,
+            site_timezone=timezone.get_current_timezone_name(),
             devotional=todays_devotional(),
             praise=PraiseReport.objects.filter(status="published")[:3],
             branches=Branch.objects.filter(is_active=True)[:3],

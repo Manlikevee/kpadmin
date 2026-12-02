@@ -219,6 +219,7 @@ class Event(TimeStamped):
 
     class Repeat(models.TextChoices):
         NONE = "none", "Does not repeat"
+        DAILY = "daily", "Every day"
         WEEKLY = "weekly", "Every week"
         MONTHLY = "monthly", "Every month"
 
@@ -256,6 +257,12 @@ class Event(TimeStamped):
             return self.start_at if self.start_at >= after else None
 
         anchor_time = anchor.time().replace(tzinfo=None)
+        if self.repeat == self.Repeat.DAILY:
+            candidate = timezone.make_aware(datetime.combine(local_after.date(), anchor_time))
+            if candidate < after:
+                candidate = timezone.make_aware(datetime.combine(local_after.date() + timedelta(days=1), anchor_time))
+            return candidate
+
         if self.repeat == self.Repeat.WEEKLY:
             days = (anchor.weekday() - local_after.weekday()) % 7
             candidate_date = local_after.date() + timedelta(days=days)

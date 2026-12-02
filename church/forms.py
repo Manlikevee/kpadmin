@@ -170,7 +170,7 @@ class RotaForm(forms.ModelForm):
                         else anchor.strftime("%d %b %Y %H:%M"))
             return f"{schedule} · {event.title} · {event.branch or 'All branches'}"
         self.fields["event"].label_from_instance = event_label
-        self.fields["event"].help_text = "Recurring weekly and monthly service events remain selectable even when their first date has passed."
+        self.fields["event"].help_text = "Recurring daily, weekly and monthly service events remain selectable even when their first date has passed."
         self.fields["service_at"].label = "Rota period starts"
         self.fields["service_at"].help_text = "Choose the weekend or future period this rota will cover. Create a separate rota for each changing weekly schedule."
         self.fields["service_until"].widget.attrs["readonly"] = True
