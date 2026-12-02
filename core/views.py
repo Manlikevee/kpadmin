@@ -242,7 +242,14 @@ def event_detail(request, pk):
             upcoming_others.append(other)
     upcoming_others.sort(key=lambda other: other.start_at)
     upcoming_others = upcoming_others[:3]
-    return render(request, "website/event.html", {"event": event, "others": upcoming_others, "nav": "events"})
+    is_teen_cell = "teen" in event.title.casefold() and "cell" in event.title.casefold()
+    template_name = "website/teen-cell-event.html" if is_teen_cell else "website/event.html"
+    return render(request, template_name, {
+        "event": event,
+        "others": upcoming_others,
+        "nav": "events",
+        "is_teen_cell": is_teen_cell,
+    })
 
 
 class DevotionalsView(Page):
