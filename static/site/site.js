@@ -278,33 +278,142 @@ if (cd) {
 
 /* Live status only polls during a scheduled event window. */
 (function () {
-  var b = document.getElementById('liveBanner'); if (!b || !window.fetch) return;
-  var windows = [], eventStart = Date.parse(b.getAttribute('data-poll-start') || ''), eventEnd = Date.parse(b.getAttribute('data-poll-end') || '');
-  if (eventStart && eventEnd) windows.push([eventStart, eventEnd]);
-  var liveNow = b.getAttribute('data-live-now') === 'true', timer = null, interval = null;
-  function addYouTubeSchedule(value) {
-    var time = document.getElementById('liveWhen'), scheduled = value ? Date.parse(value) : (time && Date.parse(time.getAttribute('datetime') || ''));
-    if (!scheduled || isNaN(scheduled)) return;
-    windows.push([scheduled - 6 * 60 * 60 * 1000, scheduled + 6 * 60 * 60 * 1000]);
+  var banner = document.getElementById('liveBanner');
+  if (!banner || !window.fetch) return;
+
+  var windows = [];
+  var eventStart = Date.parse(banner.getAttribute('data-poll-start') || '');
+  var eventEnd = Date.parse(banner.getAttribute('data-poll-end') || '');
+  var liveNow = banner.getAttribute('data-live-now') === 'true';
+  var liveDetectedInWindow = false;
+  var timer = null, interval = null, pending = false;
+  var pollEvery = 5 * 60 * 1000;
+
+  function addWindow(start, end) {
+    var now = Date.now();
+    if (!start || !end || isNaN(start) || isNaN(end) || end <= now) return;
+    if (!windows.some(function (item) { return item.start === start; })) windows.push({ start: start, end: end });
   }
-  addYouTubeSchedule();
-  function eligible() { var now = Date.now(); return liveNow || windows.some(function (window) { return now >= window[0] && now <= window[1]; }); }
-  function schedule() {
+
+  if (eventStart && eventEnd) addWindow(eventStart, eventEnd);
+
+  function addYouTubeSchedule(value) {
+    var scheduled = value ? Date.parse(value) : NaN;
+    if (!scheduled || isNaN(scheduled)) return;
+    addWindow(scheduled - 30 * 60 * 1000, scheduled + 3 * 60 * 60 * 1000);
+  }
+
+  var initialScheduled = document.getElementById('liveWhen');
+  if (initialScheduled) addYouTubeSchedule(initialScheduled.getAttribute('datetime'));
+
+  function inWindow(now) {
+    return windows.some(function (item) { return now >= item.start && now <= item.end; });
+  }
+
+  liveDetectedInWindow = liveNow && inWindow(Date.now());
+
+  function eligible() {
+    var now = Date.now();
+    return inWindow(now) || liveDetectedInWindow;
+  }
+
+  function showLive(stream) {
+    banner.hidden = false;
+    banner.classList.remove('soon');
+    var wrap = banner.querySelector('.wrap');
+    wrap.replaceChildren();
+    var dot = document.createElement('span');
+    dot.className = 'live-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    var label = document.createElement('b');
+    label.textContent = 'LIVE NOW';
+    var title = document.createElement('span');
+    title.className = 'lt';
+    title.textContent = stream.title || 'KP Global live';
+    var link = document.createElement('a');
+    link.className = 'btn btn-p btn-s';
+    link.href = stream.watch_url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Watch live';
+    wrap.append(dot, label, title, link);
+  }
+
+  function schedule(pollImmediately) {
     if (interval) { clearInterval(interval); interval = null; }
     if (timer) { clearTimeout(timer); timer = null; }
-    if (eligible()) { poll(); interval = setInterval(function () { if (eligible()) poll(); else schedule(); }, 120000); return; }
-    var now = Date.now(), nextStart = windows.map(function (window) { return window[0]; }).filter(function (start) { return start > now; }).sort(function (a, b) { return a - b; })[0];
-    if (nextStart) timer = setTimeout(schedule, Math.min(nextStart - now, 2147480000));
+    var now = Date.now();
+    windows = windows.filter(function (item) { return item.end > now; });
+    if (eligible()) {
+      if (pollImmediately) poll();
+      interval = setInterval(function () {
+        if (eligible()) poll();
+        else schedule(false);
+      }, pollEvery);
+      return;
+    }
+    var nextStart = windows.map(function (item) { return item.start; })
+      .filter(function (start) { return start > now; })
+      .sort(function (a, b) { return a - b; })[0];
+    if (nextStart) timer = setTimeout(function () { schedule(true); }, Math.min(nextStart - now, 2147480000));
   }
+
+  function showUpcoming(stream) {
+    if (!stream) { banner.hidden = true; return; }
+    banner.hidden = false;
+    banner.classList.add('soon');
+    var wrap = banner.querySelector('.wrap');
+    wrap.replaceChildren();
+    var label = document.createElement('b');
+    label.textContent = 'UPCOMING LIVE';
+    var title = document.createElement('span');
+    title.className = 'lt';
+    title.textContent = stream.title || 'KP Global live';
+    var time = document.createElement('time');
+    time.dateTime = stream.scheduled_start || '';
+    var date = new Date(stream.scheduled_start || '');
+    if (!isNaN(date.getTime())) time.textContent = date.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' });
+    var link = document.createElement('a');
+    link.className = 'btn btn-o btn-s';
+    link.href = stream.watch_url || (stream.video_id ? 'https://www.youtube.com/watch?v=' + encodeURIComponent(stream.video_id) : '#');
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Set reminder';
+    wrap.append(label, title, time, link);
+  }
+
   function poll() {
-    if (!eligible()) return;
-    fetch('/sermons/live-status/', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json() }).then(function (d) {
-      if (d.live) { liveNow = true; b.hidden = false; b.classList.remove('soon'); b.querySelector('.wrap').innerHTML = '<span class="live-dot"></span><b>LIVE NOW</b><span class="lt"></span><a class="btn btn-p btn-s" target="_blank" rel="noopener">Watch live</a>'; b.querySelector('.lt').textContent = d.live.title; b.querySelector('a').href = d.live.watch_url }
-      else { liveNow = false; b.setAttribute('data-live-now', 'false'); if (!d.upcoming) b.hidden = true; if (d.upcoming) addYouTubeSchedule(d.upcoming.scheduled_start); schedule(); }
-    }).catch(function () { });
+    if (!eligible() || pending) return;
+    pending = true;
+    fetch('/sermons/live-status/', { headers: { Accept: 'application/json' } })
+      .then(function (response) { return response.json(); })
+      .then(function (data) {
+        var now = Date.now();
+        if (data.live) {
+          liveNow = true;
+          liveDetectedInWindow = liveDetectedInWindow || inWindow(now);
+          showLive(data.live);
+        } else {
+          var serviceEnded = liveDetectedInWindow;
+          liveNow = false;
+          liveDetectedInWindow = false;
+          if (serviceEnded) windows = windows.filter(function (item) { return item.start > now; });
+          if (data.upcoming) addYouTubeSchedule(data.upcoming.scheduled_start);
+          windows = windows.filter(function (item) { return item.end > now; });
+          showUpcoming(data.upcoming);
+          schedule(false);
+        }
+      })
+      .catch(function () {})
+      .finally(function () { pending = false; });
   }
-  schedule();
-  var w = document.getElementById('liveWhen'); if (w) { var t = new Date(w.getAttribute('datetime')); if (!isNaN(t)) w.textContent = t.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' }) }
+
+  schedule(true);
+  var scheduledTime = document.getElementById('liveWhen');
+  if (scheduledTime) {
+    var date = new Date(scheduledTime.getAttribute('datetime') || '');
+    if (!isNaN(date.getTime())) scheduledTime.textContent = date.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' });
+  }
 })();
 
 (function () {

@@ -52,5 +52,10 @@ def live_status(request):
     upcoming = status.get("upcoming")
     return JsonResponse({
         "live": {"title": live["title"], "watch_url": live["watch_url"], "video_id": live["video_id"]} if live else None,
-        "upcoming": {"title": upcoming["title"], "scheduled_start": upcoming["scheduled_start"]} if upcoming else None,
+        "upcoming": {
+            "title": upcoming["title"],
+            "scheduled_start": upcoming["scheduled_start"],
+            "watch_url": upcoming["watch_url"],
+            "video_id": upcoming["video_id"],
+        } if upcoming else None,
     })

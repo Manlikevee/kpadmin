@@ -42,16 +42,22 @@ def live_stream(request):
             }
 
         candidates = []
-        for event in Event.objects.filter(status=Event.Status.CONFIRMED, online_only=False).only("start_at", "end_at", "repeat"):
-            occurrence = event.next_service_occurrence(after=now - timedelta(hours=6))
+        service_events = Event.objects.filter(
+            status=Event.Status.CONFIRMED,
+            kind=Event.Kind.SERVICE,
+            online_only=False,
+        ).only("start_at", "end_at", "repeat")
+        for event in service_events:
+            duration = (event.end_at - event.start_at) if event.end_at else timedelta(hours=3)
+            occurrence = event.next_service_occurrence(after=now - duration)
             if occurrence:
-                end = (event.end_at if event.repeat == Event.Repeat.NONE and event.end_at else occurrence)
-                if end >= now - timedelta(hours=6):
+                end = occurrence + duration
+                if end >= now:
                     candidates.append((occurrence, end))
         if candidates:
             start, end = min(candidates, key=lambda pair: pair[0])
-            poll_start = (start - timedelta(hours=6)).isoformat()
-            poll_end = (end + timedelta(hours=6)).isoformat()
+            poll_start = (start - timedelta(minutes=30)).isoformat()
+            poll_end = end.isoformat()
     except Exception:
         # A missing event schedule should not prevent the public page rendering.
         pass
