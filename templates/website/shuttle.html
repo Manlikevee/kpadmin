@@ -13,9 +13,9 @@
 
 <section class="sec"><div class="wrap shuttle-layout">
     <div>
-        <span class="shuttle-eyebrow">Pickup information</span><h2 class="shuttle-section-title">Shuttle times &amp; locations</h2><p class="shuttle-intro">Pickup points for each campus are listed below. Pickup times are still being confirmed.</p>
-        <div class="shuttle-table-wrap"><table class="shuttle-table"><thead><tr><th scope="col">Campus</th><th scope="col">Pickup location</th><th scope="col">Pickup time</th></tr></thead><tbody>
-        {% for branch in branches %}<tr><td>{{ branch.name }}</td>{% if branch.pickup_groups %}<td><ul class="shuttle-points">{% for group, points in branch.pickup_groups %}<li>{% if group %}<b>{{ group }}:</b> {% endif %}{% for value, label in points %}{{ label }}{% if not forloop.last %} · {% endif %}{% endfor %}</li>{% endfor %}</ul></td><td class="shuttle-pending">To be confirmed</td>{% else %}<td class="shuttle-pending">No shuttle yet</td><td class="shuttle-pending">–</td>{% endif %}</tr>{% empty %}<tr><td colspan="3" class="shuttle-pending">Campus pickup details will be listed here soon.</td></tr>{% endfor %}
+        <span class="shuttle-eyebrow">Pickup information</span><h2 class="shuttle-section-title">Shuttle pickup locations</h2><p class="shuttle-intro">Pickup points for each campus are listed below.</p>
+        <div class="shuttle-table-wrap"><table class="shuttle-table"><thead><tr><th scope="col">Campus</th><th scope="col">Pickup location</th></tr></thead><tbody>
+        {% for branch in branches %}<tr><td>{{ branch.name }}</td>{% if branch.pickup_groups %}<td><ul class="shuttle-points">{% for group, points in branch.pickup_groups %}<li>{% if group %}<b>{{ group }}:</b> {% endif %}{% for value, label in points %}{{ label }}{% if not forloop.last %} · {% endif %}{% endfor %}</li>{% endfor %}</ul></td>{% else %}<td class="shuttle-pending">No shuttle yet</td>{% endif %}</tr>{% empty %}<tr><td colspan="3" class="shuttle-pending">Campus pickup details will be listed here soon.</td></tr>{% endfor %}
         </tbody></table></div>
         <div class="shuttle-note"><span class="chip" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M3 13h18l-2-6H5l-2 6Z"/><path d="M5 13v5h2m10 0h2v-5M7 18a2 2 0 1 0 4 0m2 0a2 2 0 1 0 4 0M5 7l1-3h12l1 3"/></svg></span><p><b>We’ll keep you updated.</b><br>Send a ride request and the team will be in touch when arrangements for your campus are confirmed.</p></div>
     </div>
@@ -35,6 +35,7 @@
                 <span class="shuttle-pickup-hint" id="shuttlePickupHint" hidden>There is no shuttle for this campus yet. Tell us where you would need picking up and the team will be in touch.</span>
             </label>
             <label class="field" for="{{ form.pickup_other.id_for_label }}" id="shuttleOtherField">{{ form.pickup_other.label }}{{ form.pickup_other }}{% if form.pickup_other.errors %}<span class="shuttle-field-error">{{ form.pickup_other.errors }}</span>{% endif %}</label>
+            <label class="field" for="{{ form.passengers.id_for_label }}">{{ form.passengers.label }}{{ form.passengers }}{% if form.passengers.errors %}<span class="shuttle-field-error">{{ form.passengers.errors }}</span>{% endif %}</label>
             <p class="shuttle-consent">We’ll use these details to follow up about your shuttle request.</p>
             <button class="btn btn-p" type="submit">Send ride request</button>
         </form>

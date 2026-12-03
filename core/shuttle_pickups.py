@@ -37,7 +37,7 @@ PICKUPS = (
     {
         "match": ("abuja",),
         "groups": (
-            ("", ("Iddo", "Lugbe")),
+            ("", ("Iddo and Lugbe",)),
         ),
     },
 )

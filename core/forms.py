@@ -52,6 +52,12 @@ class VisitForm(forms.ModelForm):
 
 class ShuttleRequestForm(forms.ModelForm):
     pickup = forms.CharField(label="Pickup point", required=False, max_length=120, widget=forms.Select())
+    passengers = forms.TypedChoiceField(
+        label="Number of passengers",
+        choices=[(n, str(n)) for n in range(1, 11)],
+        coerce=int,
+        initial=1,
+    )
     pickup_other = forms.CharField(
         label="Where would you need picking up?",
         required=False,
@@ -100,7 +106,10 @@ class ShuttleRequestForm(forms.ModelForm):
 
     def save(self, commit=True):
         obj = super().save(commit=False)
-        obj.message = f"Pickup point: {self.cleaned_data.get('pickup_summary', '')}"
+        obj.message = (
+            f"Pickup point: {self.cleaned_data.get('pickup_summary', '')}\n"
+            f"Passengers: {self.cleaned_data.get('passengers', 1)}"
+        )
         if commit:
             obj.save()
         return obj
