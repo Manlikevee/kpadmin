@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Shuttle & cell requests{% endblock %}
+{% block crumb %}Shuttle & cell requests{% endblock %}
+{% block extra_head %}
+<style>
+    .wr-page{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.wr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}.wr-head h1{margin:0 0 6px}.wr-head p{color:var(--muted);margin:0;max-width:62ch}.wr-tabs{display:flex;gap:8px;flex-wrap:wrap}.wr-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.wr-tools select{min-width:170px}.wr-tools .wr-spacer{flex:1}.wr-table{width:100%;min-width:760px;border-collapse:collapse;text-align:left;font-size:13px}.wr-table th,.wr-table td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}.wr-table th{font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap}.wr-date{white-space:nowrap;color:var(--muted);font-size:12px}.wr-sub{display:block;color:var(--muted);font-size:12px;margin-top:2px}.wr-done td{color:var(--muted)}.wr-table form{margin:0}.wr-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;flex-wrap:wrap}.wr-pagination .acts{display:flex;gap:8px}@media(max-width:640px){.wr-table th,.wr-table td{padding:10px 8px}.wr-tools select{flex:1 1 140px;min-width:0}.wr-tools .wr-spacer{display:none}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="wr-page">
+    <div class="wr-head"><div><h1>Shuttle &amp; cell requests</h1><p>Requests sent from the Shuttle page and cell group sign-ups from the About page{% if not user.is_super_admin %}, for your campus{% endif %}. Tick one as handled once someone has been in touch.</p></div><span class="tag">{{ open_total }} open</span></div>
+    <nav class="wr-tabs" aria-label="Request type">
+        <a class="btn{% if tab == "shuttle" %} p{% endif %}" href="?tab=shuttle"{% if tab == "shuttle" %} aria-current="page"{% endif %}>Shuttle requests{% if shuttle_open %} ({{ shuttle_open }}){% endif %}</a>
+        <a class="btn{% if tab == "cell" %} p{% endif %}" href="?tab=cell"{% if tab == "cell" %} aria-current="page"{% endif %}>Cell sign-ups{% if cell_open %} ({{ cell_open }}){% endif %}</a>
+    </nav>
+    <form class="card wr-tools" method="get"><input type="hidden" name="tab" value="{{ tab }}">
+        {% if show_branch_filter %}<select name="branch" aria-label="Campus"><option value="">All campuses</option>{% for branch in branches %}<option value="{{ branch.pk }}"{% if branch_filter == branch.pk|stringformat:"s" %} selected{% endif %}>{{ branch.name }}</option>{% endfor %}</select>{% endif %}
+        <select name="status" aria-label="Status"><option value="">Open and handled</option><option value="open"{% if status_filter == "open" %} selected{% endif %}>Open only</option><option value="handled"{% if status_filter == "handled" %} selected{% endif %}>Handled only</option></select>
+        <button class="btn p" type="submit">Filter</button>
+        <span class="wr-spacer"></span>
+        <a class="btn" href="?{{ query }}&amp;export=csv">Download spreadsheet (CSV)</a>
+    </form>
+    <section class="card"><div class="scroll"><table class="wr-table"><thead><tr>
+        <th>Received</th><th>Name</th><th>Phone</th><th>Campus</th>{% if tab == "cell" %}<th>Postcode area</th>{% else %}<th>Pickup point</th><th>Passengers</th>{% endif %}<th>Status</th>
+    </tr></thead><tbody>
+    {% for item in items %}<tr{% if item.handled %} class="wr-done"{% endif %}>
+        <td><span class="wr-date">{{ item.created_at|date:"j M Y, H:i" }}</span></td>
+        <td>{{ item.name }}{% if item.email %}<a class="lnk wr-sub" href="mailto:{{ item.email }}">{{ item.email }}</a>{% endif %}</td>
+        <td>{% if item.phone %}<a class="lnk" href="tel:{{ item.phone }}">{{ item.phone }}</a>{% endif %}</td>
+        <td>{% if item.branch %}{{ item.branch.name }}{% else %}Not sure yet{% endif %}</td>
+        {% if tab == "cell" %}<td>{{ item.postcode }}</td>{% else %}<td>{{ item.pickup }}</td><td>{{ item.passengers }}</td>{% endif %}
+        <td><form method="post" action="{% url 'church:website_request_handled' item.pk %}">{% csrf_token %}<input type="hidden" name="tab" value="{{ tab }}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="handled" value="{% if item.handled %}0{% else %}1{% endif %}"><button class="btn s" type="submit">{% if item.handled %}Reopen{% else %}Mark handled{% endif %}</button></form></td>
+    </tr>
+    {% empty %}<tr><td colspan="{% if tab == "cell" %}6{% else %}7{% endif %}"><div class="empty"><b>{% if tab == "cell" %}No cell sign-ups{% else %}No shuttle requests{% endif %}{% if status_filter or branch_filter %} match that filter{% else %} yet{% endif %}</b></div></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% if page_obj.has_other_pages %}<nav class="wr-pagination" aria-label="Request pages"><span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} · {{ page_obj.paginator.count }} results</span><div class="acts">{% if page_obj.has_previous %}<a class="btn s" href="?{{ query }}&amp;page={{ page_obj.previous_page_number }}" rel="prev">Previous</a>{% endif %}{% if page_obj.has_next %}<a class="btn s" href="?{{ query }}&amp;page={{ page_obj.next_page_number }}" rel="next">Next</a>{% endif %}</div></nav>{% endif %}
+    </section>
+</div>
+{% endblock %}

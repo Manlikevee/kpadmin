@@ -2,6 +2,14 @@
 from .services import unread_count
 
 
+def _open_website_requests(user):
+    """Unhandled shuttle requests and cell sign-ups this user may see (sidebar badge)."""
+    from .views import website_requests
+
+    return (website_requests(user, "shuttle").filter(handled=False).count()
+            + website_requests(user, "cell").filter(handled=False).count())
+
+
 def dashboard_nav(request):
     """Server-side sidebar for the dashboards, built from the signed-in user's role."""
 
@@ -26,6 +34,8 @@ def dashboard_nav(request):
         pending_prayers = PrayerRequest.objects.filter(
             status="pending"
         ).count()
+
+        open_requests = _open_website_requests(user)
 
         pending_praise = PraiseReport.objects.filter(
             status="pending"
@@ -66,6 +76,13 @@ def dashboard_nav(request):
                         "events",
                     ),
                     ("church:gallery_manage", "Gallery", "stories", None, "gallery"),
+                    (
+                        "church:website_requests",
+                        "Shuttle & Cell Requests",
+                        "clip",
+                        open_requests or None,
+                        "website-requests",
+                    ),
                     ("church:rotas", "Service Rotas", "events", None, "rotas"),
                     (
                         "church:prayer_requests",
@@ -207,6 +224,13 @@ def dashboard_nav(request):
                         "clip",
                         pending or None,
                         "applications",
+                    ),
+                    (
+                        "church:website_requests",
+                        "Shuttle & Cell Requests",
+                        "clip",
+                        _open_website_requests(user) or None,
+                        "website-requests",
                     ),
                 ],
             ),
