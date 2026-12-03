@@ -119,8 +119,7 @@ if (cd) {
 
     var wantedCampus = params.get('campus') || params.get('branch');
     chips.forEach(function (chip) { if (chip.dataset.f === wantedCampus) activeCategory = chip.dataset.f });
-    // The chips are campuses. A campus with no photos of its own shows the general (untagged) photos.
-    var campusHasPhotos = function (id) { return cards.some(function (card) { return card.dataset.branch === id }) };
+    // The chips are campuses; only campuses that have photos get a chip.
     // "All" mixes the campuses in a fresh random order on each visit; a campus tab keeps newest first.
     var shuffled = cards.slice();
     for (var shuffleAt = shuffled.length - 1; shuffleAt > 0; shuffleAt--) {
@@ -132,7 +131,7 @@ if (cd) {
 
     var galleryPlural = function (n) { return n === 1 ? 'photo' : 'photos' };
     var matches = function (card) {
-      if (activeCategory !== 'all' && card.dataset.branch !== (campusHasPhotos(activeCategory) ? activeCategory : '')) return false;
+      if (activeCategory !== 'all' && card.dataset.branch !== activeCategory) return false;
       if (branchSelect && branchSelect.value && card.dataset.branch !== branchSelect.value) return false;
       var term = searchField ? searchField.value.trim().toLowerCase() : '';
       if (!term) return true;

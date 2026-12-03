@@ -326,7 +326,9 @@ class GalleryTests(BaseCase):
         worship = self.make_photo("Sunday worship", "worship")
         events = self.make_photo("Harvest night", "events")
         response = self.client.get(reverse("core:gallery"))
-        self.assertContains(response, 'data-f="worship"')
+        # The filter chips are campuses now, not photo types.
+        self.assertContains(response, f'data-f="{self.b1.pk}"')
+        self.assertNotContains(response, 'data-f="worship"')
         self.assertContains(response, worship.title)
         self.assertContains(response, events.title)
         self.assertContains(response, f'data-branch="{self.b1.pk}"')

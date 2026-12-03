@@ -164,8 +164,8 @@ class GalleryView(Page):
         # the progressive reveal run client-side so filtering never reloads the page.
         ctx.update(
             photos=GalleryImage.objects.select_related("branch").order_by("-uploaded_at", "-pk"),
-            # Campus chips: campuses that already have photos come first.
-            branches=Branch.objects.annotate(photo_total=Count("gallery_images")).order_by("-photo_total", "name"),
+            # Campus chips: only campuses that have photos, the fullest first.
+            branches=Branch.objects.annotate(photo_total=Count("gallery_images")).filter(photo_total__gt=0).order_by("-photo_total", "name"),
             gallery_categories=GalleryImage.Category.choices,
         )
         return ctx
