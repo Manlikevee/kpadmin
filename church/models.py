@@ -210,6 +210,7 @@ class Event(TimeStamped):
         STUDY = "study", "Bible study"
         PRAYER = "prayer", "Prayer"
         FELLOWSHIP = "fellowship", "Fellowship"
+        CELL = "cell", "Cell"
         OTHER = "other", "Other"
 
     class Status(models.TextChoices):
@@ -237,7 +238,7 @@ class Event(TimeStamped):
     capacity = models.PositiveIntegerField(null=True, blank=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT, db_index=True)
     created_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
-
+    extra_note = models.TextField(blank=True)
     class Meta:
         ordering = ["start_at"]
         constraints = [

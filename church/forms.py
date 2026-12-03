@@ -139,7 +139,7 @@ class EventForm(ScopedForm):
     class Meta:
         model = Event
         fields = ("title", "start_at", "end_at", "location", "branch", "description", "capacity",
-                  "status", "kind", "repeat", "online_only", "online_url")
+                  "status", "kind", "repeat", "online_only", "online_url", 'extra_note')
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
 
     def clean(self):

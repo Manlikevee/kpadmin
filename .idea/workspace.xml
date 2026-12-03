@@ -5,17 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="53a4340c-028d-4f9f-9eeb-2085bf816e33" name="Changes" comment="Online-only events now have an admin toggle and required join link. The homepage countdown skips them, while a separate banner is scheduled to appear one hour before the event, remain through its end, and open the join link.">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/church/forms.py" beforeDir="false" afterPath="$PROJECT_DIR$/church/forms.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/church/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/church/models.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/church/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/church/views.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/views.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/kingsportal/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/kingsportal/settings.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sermons/context_processors.py" beforeDir="false" afterPath="$PROJECT_DIR$/sermons/context_processors.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/dashboard/events.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/dashboard/events.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/dashboard/rota-form.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/dashboard/rota-form.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/templates/website/event.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/website/event.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/templates/website/events.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/website/events.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/website/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/website/index.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -472,7 +466,31 @@
       <option name="project" value="LOCAL" />
       <updated>1796221352867</updated>
     </task>
-    <option name="localTasksCounter" value="46" />
+    <task id="LOCAL-00046" summary="Online-only events now have an admin toggle and required join link. The homepage countdown skips them, while a separate banner is scheduled to appear one hour before the event, remain through its end, and open the join link.">
+      <option name="closed" value="true" />
+      <created>1796250631911</created>
+      <option name="number" value="00046" />
+      <option name="presentableId" value="LOCAL-00046" />
+      <option name="project" value="LOCAL" />
+      <updated>1796250631911</updated>
+    </task>
+    <task id="LOCAL-00047" summary="Online-only events now have an admin toggle and required join link. The homepage countdown skips them, while a separate banner is scheduled to appear one hour before the event, remain through its end, and open the join link.">
+      <option name="closed" value="true" />
+      <created>1796252187852</created>
+      <option name="number" value="00047" />
+      <option name="presentableId" value="LOCAL-00047" />
+      <option name="project" value="LOCAL" />
+      <updated>1796252187852</updated>
+    </task>
+    <task id="LOCAL-00048" summary="Online-only events now have an admin toggle and required join link. The homepage countdown skips them, while a separate banner is scheduled to appear one hour before the event, remain through its end, and open the join link.">
+      <option name="closed" value="true" />
+      <created>1796252198583</created>
+      <option name="number" value="00048" />
+      <option name="presentableId" value="LOCAL-00048" />
+      <option name="project" value="LOCAL" />
+      <updated>1796252198583</updated>
+    </task>
+    <option name="localTasksCounter" value="49" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
