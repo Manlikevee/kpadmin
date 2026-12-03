@@ -3,9 +3,10 @@ from datetime import timedelta
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views import View
 from django.views.generic import TemplateView
@@ -14,7 +15,8 @@ from church.models import Branch, Devotional, Event, GalleryImage, Ministry, Pra
 from sermons.views import overlay_notes
 from sermons.youtube import get_service
 
-from .forms import ContactForm, PublicPrayerForm, PublicPraiseForm, ShuttleRequestForm, VisitForm
+from .forms import CellSignupForm, ContactForm, PublicPrayerForm, PublicPraiseForm, ShuttleRequestForm, VisitForm
+from .shuttle_pickups import pickup_groups
 
 
 def public_events():
@@ -133,7 +135,18 @@ class AboutView(Page):
     def get_context_data(self, **kw):
         ctx = super().get_context_data(**kw)
         ctx["pastors"] = Pastor.objects.filter(is_active=True)
+        # Prayer link: the online prayer event set up in the dashboard (Events).
+        ctx["prayer_event"] = public_events().filter(online_only=True, title__icontains="prayer").first()
+        ctx.setdefault("cell_form", CellSignupForm())
+        ctx["cell_done"] = self.request.GET.get("cell") == "thanks"
         return ctx
+
+    def post(self, request, *args, **kwargs):
+        form = CellSignupForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect(reverse("core:about") + "?cell=thanks#cell")
+        return self.render_to_response(self.get_context_data(cell_form=form))
 
 
 class EvangelismView(Page):
@@ -151,7 +164,8 @@ class GalleryView(Page):
         # the progressive reveal run client-side so filtering never reloads the page.
         ctx.update(
             photos=GalleryImage.objects.select_related("branch").order_by("-uploaded_at", "-pk"),
-            branches=Branch.objects.order_by("name"),
+            # Campus chips: only campuses that have photos, the fullest first.
+            branches=Branch.objects.annotate(photo_total=Count("gallery_images")).filter(photo_total__gt=0).order_by("-photo_total", "name"),
             gallery_categories=GalleryImage.Category.choices,
         )
         return ctx
@@ -328,7 +342,10 @@ class ShuttleView(FormPage):
     nav = "shuttle"
 
     def ctx(self, form):
-        return {**super().ctx(form), "branches": Branch.objects.filter(is_active=True)}
+        branches = list(Branch.objects.filter(is_active=True))
+        for branch in branches:
+            branch.pickup_groups = pickup_groups(branch)
+        return {**super().ctx(form), "branches": branches, "pickup_data": form.pickup_data()}
 
     def prepare(self, request, obj):
         obj.kind = "shuttle"

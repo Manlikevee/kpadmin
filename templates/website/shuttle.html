@@ -3,7 +3,7 @@
 {% block description %}Request a ride to a KP Global campus and check shuttle pickup information.{% endblock %}
 {% block extra_head %}
 <style>
-    .shuttle-kicker{display:inline-flex;align-items:center;gap:9px;color:var(--brand);font-weight:700;font-size:13px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:16px}.shuttle-kicker::before{content:"";width:28px;height:1px;background:currentColor}.shuttle-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:clamp(24px,5vw,64px);align-items:start}.shuttle-eyebrow{display:block;margin:0 0 10px;color:var(--brand);text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700}.shuttle-section-title{margin:0 0 9px}.shuttle-intro{color:var(--muted);max-width:58ch;margin:0 0 26px}.shuttle-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface)}.shuttle-table{width:100%;border-collapse:collapse;min-width:480px;text-align:left}.shuttle-table th,.shuttle-table td{padding:16px 18px;border-bottom:1px solid var(--line)}.shuttle-table th{font-size:12px;color:var(--muted);font-weight:600}.shuttle-table td{font-size:14px}.shuttle-table tr:last-child td{border-bottom:0}.shuttle-table td:first-child{font-weight:700}.shuttle-pending{color:var(--muted)}.shuttle-note{display:flex;gap:14px;align-items:flex-start;padding:19px 20px;margin-top:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}.shuttle-note .chip{flex:none}.shuttle-note p{margin:0;color:var(--muted);font-size:14px}.shuttle-form h2{margin:0 0 6px}.shuttle-form>p{margin:0 0 22px;color:var(--muted);font-size:14px}.shuttle-form .form{gap:15px}.shuttle-form .fgrid2{gap:12px}.shuttle-form-errors,.shuttle-field-error{color:var(--danger,#bd3d31);font-size:13px}.shuttle-form-errors{margin-bottom:14px}.shuttle-form-errors ul,.shuttle-field-error ul{margin:4px 0 0;padding-left:18px}.shuttle-consent{margin:0;color:var(--muted);font-size:12px;line-height:1.55}.shuttle-form button{justify-self:start}
+    .shuttle-kicker{display:inline-flex;align-items:center;gap:9px;color:var(--brand);font-weight:700;font-size:13px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:16px}.shuttle-kicker::before{content:"";width:28px;height:1px;background:currentColor}.shuttle-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:clamp(24px,5vw,64px);align-items:start}.shuttle-eyebrow{display:block;margin:0 0 10px;color:var(--brand);text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700}.shuttle-section-title{margin:0 0 9px}.shuttle-intro{color:var(--muted);max-width:58ch;margin:0 0 26px}.shuttle-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface)}.shuttle-table{width:100%;border-collapse:collapse;min-width:480px;text-align:left}.shuttle-table th,.shuttle-table td{padding:16px 18px;border-bottom:1px solid var(--line)}.shuttle-table th{font-size:12px;color:var(--muted);font-weight:600}.shuttle-table td{font-size:14px}.shuttle-table tr:last-child td{border-bottom:0}.shuttle-table td:first-child{font-weight:700}.shuttle-pending{color:var(--muted)}.shuttle-note{display:flex;gap:14px;align-items:flex-start;padding:19px 20px;margin-top:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}.shuttle-note .chip{flex:none}.shuttle-note p{margin:0;color:var(--muted);font-size:14px}.shuttle-form h2{margin:0 0 6px}.shuttle-form>p{margin:0 0 22px;color:var(--muted);font-size:14px}.shuttle-form .form{gap:15px}.shuttle-form .fgrid2{gap:12px}.shuttle-form-errors,.shuttle-field-error{color:var(--danger,#bd3d31);font-size:13px}.shuttle-form-errors{margin-bottom:14px}.shuttle-form-errors ul,.shuttle-field-error ul{margin:4px 0 0;padding-left:18px}.shuttle-consent{margin:0;color:var(--muted);font-size:12px;line-height:1.55}.shuttle-form button{justify-self:start}.shuttle-points{margin:0;padding:0;list-style:none;display:grid;gap:6px}.shuttle-points b{font-weight:700}.shuttle-pickup-hint{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.5}.shuttle-form [hidden]{display:none}.shuttle-form,.shuttle-form .form,.shuttle-form .field{min-width:0}.shuttle-form select{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}.shuttle-layout>div{min-width:0}
 @media(max-width:900px){.shuttle-layout{grid-template-columns:1fr}.shuttle-form{order:-1}}
 @media(max-width:600px){.shuttle-table th,.shuttle-table td{padding:13px 14px}.shuttle-form .fgrid2{grid-template-columns:1fr}}
 </style>
@@ -13,21 +13,83 @@
 
 <section class="sec"><div class="wrap shuttle-layout">
     <div>
-        <span class="shuttle-eyebrow">Pickup information</span><h2 class="shuttle-section-title">Shuttle times &amp; locations</h2><p class="shuttle-intro">Pickup points and schedules are being organised for each campus. Check back soon for confirmed details.</p>
-        <div class="shuttle-table-wrap"><table class="shuttle-table"><thead><tr><th scope="col">Campus</th><th scope="col">Pickup location</th><th scope="col">Pickup time</th></tr></thead><tbody>
-        {% for branch in branches %}<tr><td>{{ branch.name }}</td><td class="shuttle-pending">To be confirmed</td><td class="shuttle-pending">To be confirmed</td></tr>{% empty %}<tr><td colspan="3" class="shuttle-pending">Campus pickup details will be listed here soon.</td></tr>{% endfor %}
+        <span class="shuttle-eyebrow">Pickup information</span><h2 class="shuttle-section-title">Shuttle pickup locations</h2><p class="shuttle-intro">Pickup points for each campus are listed below.</p>
+        <div class="shuttle-table-wrap"><table class="shuttle-table"><thead><tr><th scope="col">Campus</th><th scope="col">Pickup location</th></tr></thead><tbody>
+        {% for branch in branches %}<tr><td>{{ branch.name }}</td>{% if branch.pickup_groups %}<td><ul class="shuttle-points">{% for group, points in branch.pickup_groups %}<li>{% if group %}<b>{{ group }}:</b> {% endif %}{% for value, label in points %}{{ label }}{% if not forloop.last %} · {% endif %}{% endfor %}</li>{% endfor %}</ul></td>{% else %}<td class="shuttle-pending">No shuttle yet</td>{% endif %}</tr>{% empty %}<tr><td colspan="3" class="shuttle-pending">Campus pickup details will be listed here soon.</td></tr>{% endfor %}
         </tbody></table></div>
         <div class="shuttle-note"><span class="chip" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M3 13h18l-2-6H5l-2 6Z"/><path d="M5 13v5h2m10 0h2v-5M7 18a2 2 0 1 0 4 0m2 0a2 2 0 1 0 4 0M5 7l1-3h12l1 3"/></svg></span><p><b>We’ll keep you updated.</b><br>Send a ride request and the team will be in touch when arrangements for your campus are confirmed.</p></div>
     </div>
-    <div class="panel shuttle-form" id="request-shuttle"><h2>Request a shuttle</h2><p>Share your details and choose the campus you’ll be attending.</p>
+    <div class="panel shuttle-form" id="request-shuttle"><h2>Request a shuttle</h2><p>Share your details, then choose your campus and the pickup point nearest to you.</p>
         {% if form.non_field_errors %}<div class="shuttle-form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
         <form class="form" method="post" novalidate>{% csrf_token %}
             <label class="field" for="{{ form.name.id_for_label }}">{{ form.name.label }}{{ form.name }}{% if form.name.errors %}<span class="shuttle-field-error">{{ form.name.errors }}</span>{% endif %}</label>
             <div class="fgrid2"><label class="field" for="{{ form.email.id_for_label }}">{{ form.email.label }}{{ form.email }}{% if form.email.errors %}<span class="shuttle-field-error">{{ form.email.errors }}</span>{% endif %}</label><label class="field" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}{{ form.phone }}{% if form.phone.errors %}<span class="shuttle-field-error">{{ form.phone.errors }}</span>{% endif %}</label></div>
             <label class="field" for="{{ form.branch.id_for_label }}">{{ form.branch.label }}{{ form.branch }}{% if form.branch.errors %}<span class="shuttle-field-error">{{ form.branch.errors }}</span>{% endif %}</label>
+            <label class="field" for="id_pickup" id="shuttlePickupField">{{ form.pickup.label }}
+                <select name="pickup" id="id_pickup">
+                    <option value="">Select a pickup point</option>
+                    {% for branch in branches %}{% for group, points in branch.pickup_groups %}<optgroup label="{{ branch.name }}{% if group %} · {{ group }}{% endif %}">{% for value, label in points %}<option value="{{ value }}"{% if form.pickup.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</optgroup>{% endfor %}{% endfor %}
+                    <option value="other"{% if form.pickup.value == "other" %} selected{% endif %}>Other (my area isn’t listed)</option>
+                </select>
+                {% if form.pickup.errors %}<span class="shuttle-field-error">{{ form.pickup.errors }}</span>{% endif %}
+                <span class="shuttle-pickup-hint" id="shuttlePickupHint" hidden>There is no shuttle for this campus yet. Tell us where you would need picking up and the team will be in touch.</span>
+            </label>
+            <label class="field" for="{{ form.pickup_other.id_for_label }}" id="shuttleOtherField">{{ form.pickup_other.label }}{{ form.pickup_other }}{% if form.pickup_other.errors %}<span class="shuttle-field-error">{{ form.pickup_other.errors }}</span>{% endif %}</label>
+            <label class="field" for="{{ form.passengers.id_for_label }}">{{ form.passengers.label }}{{ form.passengers }}{% if form.passengers.errors %}<span class="shuttle-field-error">{{ form.passengers.errors }}</span>{% endif %}</label>
             <p class="shuttle-consent">We’ll use these details to follow up about your shuttle request.</p>
             <button class="btn btn-p" type="submit">Send ride request</button>
         </form>
     </div>
 </div></section>
+{% endblock %}
+{% block extra_js %}
+{{ pickup_data|json_script:"shuttle-pickups" }}
+<script>
+(function () {
+    var campus = document.getElementById('id_branch');
+    var pickup = document.getElementById('id_pickup');
+    var otherField = document.getElementById('shuttleOtherField');
+    var hint = document.getElementById('shuttlePickupHint');
+    var dataNode = document.getElementById('shuttle-pickups');
+    if (!campus || !pickup || !otherField || !dataNode) return;
+    var data = {};
+    try { data = JSON.parse(dataNode.textContent) || {}; } catch (error) { return; }
+    var otherInput = otherField.querySelector('input');
+    var otherLabel = pickup.querySelector('option[value="other"]').textContent;
+
+    function option(value, label) {
+        var node = document.createElement('option');
+        node.value = value;
+        node.textContent = label;
+        return node;
+    }
+    function syncOther() {
+        var show = pickup.value === 'other';
+        otherField.hidden = !show;
+        if (otherInput) otherInput.required = show;
+    }
+    function build(keep) {
+        var groups = data[campus.value] || [];
+        var hasCampus = campus.value !== '';
+        var hasPoints = groups.length > 0;
+        pickup.textContent = '';
+        pickup.appendChild(option('', hasCampus ? 'Select a pickup point' : 'Select your campus first'));
+        groups.forEach(function (group) {
+            var parent = pickup;
+            if (group[0]) { parent = document.createElement('optgroup'); parent.label = group[0]; pickup.appendChild(parent); }
+            group[1].forEach(function (point) { parent.appendChild(option(point[0], point[1])); });
+        });
+        if (hasCampus) pickup.appendChild(option('other', otherLabel));
+        pickup.disabled = !hasCampus;
+        if (hasCampus && !hasPoints) pickup.value = 'other';
+        else if (keep && Array.prototype.some.call(pickup.options, function (o) { return o.value === keep; })) pickup.value = keep;
+        else pickup.value = '';
+        hint.hidden = !(hasCampus && !hasPoints);
+        syncOther();
+    }
+    campus.addEventListener('change', function () { build(''); });
+    pickup.addEventListener('change', syncOther);
+    build(pickup.value);
+})();
+</script>
 {% endblock %}

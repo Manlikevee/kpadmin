@@ -111,6 +111,8 @@ urlpatterns = [
         v.push_notification_admin,
         name="push-notification-admin",
     ),
+    path("requests/", v.WebsiteRequestsView.as_view(), name="website_requests"),
+    path("requests/<int:pk>/handled/", v.WebsiteRequestHandled.as_view(), name="website_request_handled"),
     path("newsletter-subscribers/", v.NewsletterSubscribersView.as_view(), name="newsletter-subscribers"),
     path("newsletter/compose/", v.NewsletterComposeView.as_view(), name="newsletter-compose"),
     path("newsletter/preview/", v.NewsletterPreviewView.as_view(), name="newsletter-preview"),

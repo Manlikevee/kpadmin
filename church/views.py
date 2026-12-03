@@ -39,7 +39,8 @@ from .crud import ManagedDeleteView, ManagedDetailView, ManagedFormView, Managed
 from .forms import NoteForm, PushNotificationForm
 from .models import (Announcement, Branch, Devotional, Event, GivingRecord, Member, Ministry,
                      GalleryImage, Notification, PraiseReport, PrayerRequest, Story, WorkerApplication,
-                     WorkerAssignment, Note, Rota, RotaPosition, Pastor, NewsletterSubscriber)
+                     WorkerAssignment, Note, Rota, RotaPosition, Pastor, NewsletterSubscriber,
+                     ContactMessage)
 
 User = get_user_model()
 
@@ -942,6 +943,124 @@ def _gallery_return_url(request):
     ):
         return candidate
     return reverse("church:gallery_manage")
+
+
+CELL_SIGNUP_SUBJECT = "Cell group sign-up"
+
+
+def website_requests(user, tab):
+    """Shuttle requests or cell sign-ups from the website forms, limited to the campuses this user manages.
+
+    Super admins see everything. Branch admins only see requests for their own campuses, so a
+    sign-up with no campus chosen is visible to super admins only.
+    """
+    if tab == "cell":
+        qs = ContactMessage.objects.filter(kind=ContactMessage.Kind.CONTACT, subject=CELL_SIGNUP_SUBJECT)
+    else:
+        qs = ContactMessage.objects.filter(kind=ContactMessage.Kind.SHUTTLE)
+    return scope_to_branches(qs.select_related("branch"), user).order_by("-created_at")
+
+
+def _request_details(item):
+    """Read the 'Label: value' lines the website forms save in the message."""
+    details = {}
+    for line in (item.message or "").splitlines():
+        label, sep, value = line.partition(":")
+        if sep:
+            details[label.strip().lower()] = value.strip()
+    item.pickup = details.get("pickup point", "")
+    item.passengers = details.get("passengers", "")
+    item.postcode = details.get("postcode area", "")
+    return item
+
+
+def _csv_safe(value):
+    """Stop a spreadsheet treating visitor-typed text as a formula."""
+    value = "" if value is None else str(value)
+    return "'" + value if value[:1] in ("=", "+", "-", "@") else value
+
+
+class WebsiteRequestsView(StaffRequiredMixin, View):
+    """Dashboard list of shuttle requests and cell group sign-ups sent from the website."""
+
+    template_name = "dashboard/website-requests.html"
+
+    def get(self, request):
+        import csv
+
+        user = request.user
+        tab = "cell" if request.GET.get("tab") == "cell" else "shuttle"
+        branches = branches_for(user)
+        requests_qs = website_requests(user, tab)
+        open_total = requests_qs.filter(handled=False).count()
+        branch_filter = request.GET.get("branch", "")
+        if branch_filter and branches.filter(pk=branch_filter).exists():
+            requests_qs = requests_qs.filter(branch_id=branch_filter)
+        else:
+            branch_filter = ""
+        status = request.GET.get("status", "")
+        if status == "open":
+            requests_qs = requests_qs.filter(handled=False)
+        elif status == "handled":
+            requests_qs = requests_qs.filter(handled=True)
+        else:
+            status = ""
+
+        if request.GET.get("export") == "csv":
+            response = HttpResponse(content_type="text/csv; charset=utf-8")
+            name = "cell-sign-ups" if tab == "cell" else "shuttle-requests"
+            response["Content-Disposition"] = f'attachment; filename="{name}-{timezone.localdate():%Y-%m-%d}.csv"'
+            response.write("\ufeff")
+            writer = csv.writer(response)
+            if tab == "cell":
+                writer.writerow(["Received", "Name", "Phone", "Campus", "Postcode area", "Handled"])
+            else:
+                writer.writerow(["Received", "Name", "Phone", "Email", "Campus", "Pickup point", "Passengers", "Handled"])
+            for item in requests_qs.iterator():
+                _request_details(item)
+                received = timezone.localtime(item.created_at).strftime("%Y-%m-%d %H:%M")
+                campus = item.branch.name if item.branch else ""
+                done = "Yes" if item.handled else "No"
+                if tab == "cell":
+                    row = [received, item.name, item.phone, campus, item.postcode, done]
+                else:
+                    row = [received, item.name, item.phone, item.email, campus, item.pickup, item.passengers, done]
+                writer.writerow([_csv_safe(value) for value in row])
+            return response
+
+        page_obj = Paginator(requests_qs, 30).get_page(request.GET.get("page"))
+        for item in page_obj:
+            _request_details(item)
+        query = "&".join(f"{key}={value}" for key, value in (("tab", tab), ("branch", branch_filter), ("status", status)) if value)
+        return render(request, self.template_name, {
+            "tab": tab,
+            "items": page_obj,
+            "page_obj": page_obj,
+            "branches": branches,
+            "show_branch_filter": branches.count() > 1,
+            "branch_filter": branch_filter,
+            "status_filter": status,
+            "open_total": open_total,
+            "shuttle_open": website_requests(user, "shuttle").filter(handled=False).count(),
+            "cell_open": website_requests(user, "cell").filter(handled=False).count(),
+            "query": query,
+            "page_id": "website-requests",
+        })
+
+
+class WebsiteRequestHandled(StaffRequiredMixin, View):
+    """Tick or untick 'handled' on one request the user is allowed to see."""
+
+    def post(self, request, pk):
+        tab = "cell" if request.POST.get("tab") == "cell" else "shuttle"
+        item = get_object_or_404(website_requests(request.user, tab), pk=pk)
+        item.handled = request.POST.get("handled") == "1"
+        item.save(update_fields=["handled"])
+        messages.success(request, "Marked as handled." if item.handled else "Marked as open again.")
+        back = request.POST.get("next", "")
+        if back and url_has_allowed_host_and_scheme(back, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+            return redirect(back)
+        return redirect(f"{reverse('church:website_requests')}?tab={tab}")
 
 
 class NewsletterSubscribersView(SuperAdminRequiredMixin, View):

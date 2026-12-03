@@ -326,7 +326,83 @@ class GalleryTests(BaseCase):
         worship = self.make_photo("Sunday worship", "worship")
         events = self.make_photo("Harvest night", "events")
         response = self.client.get(reverse("core:gallery"))
-        self.assertContains(response, 'data-f="worship"')
+        # The filter chips are campuses now, not photo types.
+        self.assertContains(response, f'data-f="{self.b1.pk}"')
+        self.assertNotContains(response, 'data-f="worship"')
         self.assertContains(response, worship.title)
         self.assertContains(response, events.title)
         self.assertContains(response, f'data-branch="{self.b1.pk}"')
+
+
+class WebsiteRequestsTests(BaseCase):
+    """Dashboard list of shuttle requests and cell sign-ups, scoped by campus."""
+
+    def setUp(self):
+        super().setUp()
+        from church.models import ContactMessage
+        self.CM = ContactMessage
+        mk = ContactMessage.objects.create
+        self.s1 = mk(kind="shuttle", subject="Shuttle request", name="Ada", email="a@example.org", phone="0700",
+                     branch=self.b1, message="Pickup point: LU1 · Luton station\nPassengers: 3")
+        self.s2 = mk(kind="shuttle", subject="Shuttle request", name="Ben", email="b@example.org", phone="0701",
+                     branch=self.b2, message="Pickup point: Other: =SUM(1)\nPassengers: 1")
+        self.c1 = mk(kind="contact", subject="Cell group sign-up", name="Cy", phone="0702", branch=self.b1,
+                     message="Postcode area: LU1")
+        self.c0 = mk(kind="contact", subject="Cell group sign-up", name="Dee", phone="0703", message="Postcode area: PE1")
+        self.other = mk(kind="contact", subject="Hello", name="Eve", email="e@example.org", branch=self.b1, message="Hi")
+        self.url = reverse("church:website_requests")
+
+    def names(self, response):
+        return sorted(item.name for item in response.context["items"])
+
+    def test_super_admin_sees_every_campus(self):
+        self.client.force_login(self.sa)
+        self.assertEqual(self.names(self.client.get(self.url)), ["Ada", "Ben"])
+        self.assertEqual(self.names(self.client.get(self.url, {"tab": "cell"})), ["Cy", "Dee"])
+
+    def test_branch_admin_only_sees_own_campus(self):
+        self.client.force_login(self.ba1)
+        response = self.client.get(self.url)
+        self.assertEqual(self.names(response), ["Ada"])
+        self.assertEqual(response.context["items"][0].pickup, "LU1 · Luton station")
+        self.assertEqual(response.context["items"][0].passengers, "3")
+        self.assertEqual(self.names(self.client.get(self.url, {"tab": "cell"})), ["Cy"])
+        # Asking for another campus by id does not widen the list.
+        self.assertEqual(self.names(self.client.get(self.url, {"branch": self.b2.pk})), ["Ada"])
+
+    def test_ordinary_contact_messages_are_not_listed(self):
+        self.client.force_login(self.sa)
+        for tab in ("shuttle", "cell"):
+            self.assertNotIn("Eve", self.names(self.client.get(self.url, {"tab": tab})))
+
+    def test_members_and_visitors_are_kept_out(self):
+        self.assertEqual(self.client.get(self.url).status_code, 302)
+        self.client.force_login(self.member)
+        self.assertIn(self.client.get(self.url).status_code, (302, 403))
+
+    def test_handled_toggle_respects_campus(self):
+        self.client.force_login(self.ba1)
+        mine = reverse("church:website_request_handled", args=[self.s1.pk])
+        theirs = reverse("church:website_request_handled", args=[self.s2.pk])
+        self.assertEqual(self.client.post(mine, {"tab": "shuttle", "handled": "1"}).status_code, 302)
+        self.s1.refresh_from_db()
+        self.assertTrue(self.s1.handled)
+        self.assertEqual(self.client.post(theirs, {"tab": "shuttle", "handled": "1"}).status_code, 404)
+        self.s2.refresh_from_db()
+        self.assertFalse(self.s2.handled)
+        # An unsafe "next" address is ignored.
+        response = self.client.post(mine, {"tab": "shuttle", "handled": "0", "next": "https://evil.example/"})
+        self.assertTrue(response["Location"].startswith(self.url))
+
+    def test_spreadsheet_download_is_scoped_and_formula_safe(self):
+        self.client.force_login(self.ba1)
+        body = self.client.get(self.url, {"export": "csv"}).content.decode("utf-8-sig")
+        self.assertIn("Ada", body)
+        self.assertNotIn("Ben", body)
+        self.client.force_login(self.sa)
+        response = self.client.get(self.url, {"export": "csv"})
+        self.assertEqual(response["Content-Type"], "text/csv; charset=utf-8")
+        body = response.content.decode("utf-8-sig")
+        self.assertIn("Other: =SUM(1)", body)          # text inside a cell is fine
+        self.CM.objects.filter(pk=self.s2.pk).update(name="=HYPERLINK(1)")
+        self.assertIn("'=HYPERLINK(1)", self.client.get(self.url, {"export": "csv"}).content.decode("utf-8-sig"))

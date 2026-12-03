@@ -328,6 +328,7 @@ input[type=checkbox], input[type=radio] { width: auto; accent-color: var(--brand
 /* gallery */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0 }
 .gallery-toolbar { display: grid; gap: 14px; margin-bottom: 18px }
+.gallery-one-campus .gi-meta { display: none }
 .gallery-toolbar .filters { margin-bottom: 0 }
 .gallery-types .fchip { font: inherit; cursor: pointer; text-decoration: none }
 .gallery-filter-row { display: flex; align-items: end; gap: 14px; flex-wrap: wrap }
@@ -562,36 +563,35 @@ details[open] > summary::after { transform: rotate(45deg) }
 .evangelism-eyebrow { margin: 0 0 1rem; color: var(--brand); text-transform: uppercase; letter-spacing: .16em; font-size: .76rem; font-weight: 700 }
 .evangelism-next h2 em { color: var(--brand); font-style: normal }
 .evangelism-scroll { --ev-progress: 0; position: relative; min-height: 300svh; color: var(--ink); background: var(--bg); isolation: isolate }
-.evangelism-stage { position: sticky; top: 72px; display: grid; align-items: center; height: calc(100svh - 72px); min-height: 590px; overflow: hidden }
-.evangelism-grid { width: 100%; max-width: 1320px; margin-inline: auto; padding: clamp(1.5rem, 5vw, 5rem); display: grid; grid-template-columns: minmax(220px, .78fr) minmax(0, 1.22fr); gap: clamp(2rem, 7vw, 7rem); align-items: center }
-.evangelism-flame { --ev-fill: 0; position: relative; width: min(100%, 330px); aspect-ratio: 214 / 377; justify-self: center; transform: scale(calc(.88 + .12 * var(--ev-fill))); transform-origin: 50% 100%; transition: transform .35s ease-out }
+.evangelism-stage { position: sticky; top: 72px; display: grid; align-items: center; height: calc(100svh - 72px); min-height: 0; overflow: hidden }
+.evangelism-grid { width: 100%; max-width: 1320px; margin-inline: auto; padding: clamp(.6rem, 3svh, 5rem) clamp(1.5rem, 5vw, 5rem) clamp(1.2rem, 5.5svh, 5rem); display: grid; grid-template-columns: minmax(220px, .78fr) minmax(0, 1.22fr); gap: clamp(2rem, 7vw, 7rem); align-items: center }
+.evangelism-flame { --ev-fill: 0; position: relative; width: min(100%, 330px, calc((100svh - 72px) * .4)); aspect-ratio: 214 / 377; justify-self: center; transform: scale(calc(.88 + .12 * var(--ev-fill))); transform-origin: 50% 100%; transition: transform .35s ease-out }
 .evangelism-flame__base, .evangelism-flame__fill { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain }
-.evangelism-flame__base { opacity: .16; filter: grayscale(.8) saturate(.35) }
+.evangelism-flame__base { opacity: .36; filter: grayscale(.85) saturate(.3) }
 .evangelism-flame__fill { clip-path: inset(calc((1 - var(--ev-fill)) * 100%) 0 0 0); filter: drop-shadow(0 0 30px rgba(240, 152, 38, .2)) }
 .evangelism-flame__glow { position: absolute; z-index: -1; left: 50%; top: 54%; width: 190%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(244, 140, 40, .22), rgba(240, 97, 44, .08) 38%, transparent 68%); opacity: calc(.15 + var(--ev-fill) * .85) }
-.evangelism-flame__caption { position: absolute; inset: auto 0 -2rem; color: var(--muted); text-align: center; font-size: .78rem; letter-spacing: .05em }
+.evangelism-flame__caption { position: absolute; inset: calc(100% + .7rem) 0 auto; color: var(--muted); text-align: center; font-size: .78rem; letter-spacing: .05em }
 .evangelism-copy { max-width: 760px }
-.evangelism-copy h2 { margin: 0; font-size: clamp(2.7rem, 5.3vw, 5.2rem); line-height: 1.02; letter-spacing: -.04em }
+.evangelism-copy h2 { margin: 0; font-size: clamp(1.7rem, min(5.3vw, 8.2svh), 5.2rem); line-height: 1.02; letter-spacing: -.04em }
 .evangelism-copy h2 em { color: var(--brand); font-style: normal }
-.evangelism-lede { max-width: 38ch; margin: 1rem 0 1.8rem; color: var(--muted); font-size: clamp(1.05rem, 1.6vw, 1.25rem); line-height: 1.55 }
+.evangelism-lede { max-width: 38ch; margin: clamp(.3rem, 1.4svh, 1rem) 0 clamp(.5rem, 2.4svh, 1.8rem); color: var(--muted); font-size: clamp(.9rem, min(1.6vw, 2.6svh), 1.25rem); line-height: 1.45 }
 .evangelism-values { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line) }
-.evangelism-values li { display: grid; grid-template-columns: 2.5rem 1fr; gap: .9rem; padding: .85rem 0; border-bottom: 1px solid var(--line); transition: opacity .5s ease, transform .55s cubic-bezier(.2,.7,.2,1), border-color .4s ease }
+.evangelism-values li { display: grid; grid-template-columns: 2.5rem 1fr; gap: .9rem; padding: clamp(.25rem, 1.2svh, .85rem) 0; border-bottom: 1px solid var(--line); transition: opacity .5s ease, transform .55s cubic-bezier(.2,.7,.2,1), border-color .4s ease }
 .evangelism-number { padding-top: .24rem; color: var(--brand); font-size: .75rem; letter-spacing: .1em }
-.evangelism-values h3 { margin: 0 0 .25rem; color: var(--ink); font-size: clamp(1.25rem, 2vw, 1.65rem); font-weight: 600 }
-.evangelism-values p { margin: 0; max-width: 56ch; color: var(--muted); font-size: .96rem; line-height: 1.5 }
+.evangelism-values h3 { margin: 0 0 .2rem; color: var(--ink); font-size: clamp(.98rem, min(2vw, 3.1svh), 1.65rem); font-weight: 600 }
+.evangelism-values p { margin: 0; max-width: 56ch; color: var(--muted); font-size: clamp(.78rem, 2.2svh, .96rem); line-height: 1.4 }
 .evangelism-scroll.has-scroll-motion .evangelism-copy h2, .evangelism-scroll.has-scroll-motion .evangelism-lede, .evangelism-scroll.has-scroll-motion .evangelism-values li { opacity: 0; transform: translateY(14px) }
 .evangelism-scroll.has-scroll-motion .evangelism-copy h2.is-revealed, .evangelism-scroll.has-scroll-motion .evangelism-lede.is-revealed, .evangelism-scroll.has-scroll-motion .evangelism-values li.is-revealed { opacity: 1; transform: none }
 .evangelism-scroll.has-scroll-motion .evangelism-values li.is-revealed { border-color: var(--brand) }
-.evangelism-scroll-hint { position: absolute; inset: auto 0 1.2rem; margin: 0; color: var(--muted); text-align: center; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase }
+.evangelism-scroll-hint { position: absolute; inset: auto 0 1.2rem; margin: 0; opacity: calc(1 - var(--ev-progress) * 1.7); color: var(--muted); text-align: center; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase }
 .evangelism-scroll-hint span { padding-left: .5rem; color: var(--brand) }
 .evangelism-next { text-align: center }
 .evangelism-next h2 { margin: 0 auto 2rem; font-size: clamp(2.8rem, 6vw, 5rem); line-height: 1.04 }
-@media(max-width:900px), (max-height:649px) {
+@media(max-width:900px), (max-height:499px) {
   .evangelism-scroll { min-height: 0 }
   .evangelism-stage { position: relative; top: auto; height: auto; min-height: 0; padding: 5rem 0 4rem; overflow: visible }
   .evangelism-grid { grid-template-columns: 1fr; gap: 4rem; max-width: 760px }
-  .evangelism-flame { width: min(34vw, 210px); min-width: 135px; --ev-fill: 1 !important }
-  .evangelism-copy h2, .evangelism-lede, .evangelism-values li { opacity: 1 !important; transform: none !important }
+  .evangelism-flame { width: min(34vw, 210px); min-width: 135px; --ev-fill: 1 }
   .evangelism-scroll-hint { display: none }
 }
 @media(max-width:520px) {
