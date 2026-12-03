@@ -3,6 +3,7 @@ from django import forms
 from church.models import ContactMessage, PrayerRequest, PraiseReport
 
 from .models import FontSettings, SiteSettings
+from .shuttle_pickups import OTHER as SHUTTLE_OTHER, pickup_groups, pickup_values
 
 
 class SiteSettingsForm(forms.ModelForm):
@@ -50,6 +51,14 @@ class VisitForm(forms.ModelForm):
 
 
 class ShuttleRequestForm(forms.ModelForm):
+    pickup = forms.CharField(label="Pickup point", required=False, max_length=120, widget=forms.Select())
+    pickup_other = forms.CharField(
+        label="Where would you need picking up?",
+        required=False,
+        max_length=120,
+        widget=forms.TextInput(attrs={"placeholder": "Area, street or postcode", "autocomplete": "off"}),
+    )
+
     class Meta:
         model = ContactMessage
         fields = ("name", "email", "phone", "branch")
@@ -66,6 +75,35 @@ class ShuttleRequestForm(forms.ModelForm):
         self.fields["branch"].required = True
         self.fields["branch"].empty_label = "Select your campus"
         self.fields["phone"].required = True
+
+    def pickup_data(self):
+        """Pickup points per campus id, for the page script and the no-JavaScript list."""
+        return {str(branch.pk): pickup_groups(branch) for branch in self.fields["branch"].queryset}
+
+    def clean(self):
+        cleaned = super().clean()
+        branch = cleaned.get("branch")
+        if branch is None:
+            return cleaned
+        pickup = (cleaned.get("pickup") or "").strip()
+        other = (cleaned.get("pickup_other") or "").strip()
+        allowed = pickup_values(branch)
+        if pickup in allowed:
+            cleaned["pickup_summary"] = pickup
+        elif not allowed or pickup == SHUTTLE_OTHER:
+            if not other:
+                self.add_error("pickup_other", "Tell us where you would need picking up.")
+            cleaned["pickup_summary"] = f"Other: {other}"
+        else:
+            self.add_error("pickup", "Choose a pickup point for this campus, or choose Other.")
+        return cleaned
+
+    def save(self, commit=True):
+        obj = super().save(commit=False)
+        obj.message = f"Pickup point: {self.cleaned_data.get('pickup_summary', '')}"
+        if commit:
+            obj.save()
+        return obj
 
 
 class PublicPrayerForm(forms.ModelForm):

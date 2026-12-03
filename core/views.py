@@ -15,6 +15,7 @@ from sermons.views import overlay_notes
 from sermons.youtube import get_service
 
 from .forms import ContactForm, PublicPrayerForm, PublicPraiseForm, ShuttleRequestForm, VisitForm
+from .shuttle_pickups import pickup_groups
 
 
 def public_events():
@@ -328,7 +329,10 @@ class ShuttleView(FormPage):
     nav = "shuttle"
 
     def ctx(self, form):
-        return {**super().ctx(form), "branches": Branch.objects.filter(is_active=True)}
+        branches = list(Branch.objects.filter(is_active=True))
+        for branch in branches:
+            branch.pickup_groups = pickup_groups(branch)
+        return {**super().ctx(form), "branches": branches, "pickup_data": form.pickup_data()}
 
     def prepare(self, request, obj):
         obj.kind = "shuttle"
