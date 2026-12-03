@@ -42,6 +42,44 @@
     text-decoration: underline;
     text-underline-offset: 3px;
 }
+
+    /* Trial: the bar stays under the menu while scrolling, always on one line. */
+    .kp-dev {
+    position: sticky;
+    top: 73px;
+    z-index: 40;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+
+    .kp-dev__label,
+    .kp-dev__go {
+    flex: none;
+}
+
+    .kp-dev__ref {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+    @media (max-width: 720px) {
+    .kp-dev {
+        top: 65px;
+    }
+}
+
+    @media (max-width: 380px) {
+    .kp-dev {
+        gap: 4px 10px;
+        padding-inline: 12px;
+    }
+
+    .kp-dev__label {
+        font-size: 11px;
+        letter-spacing: .04em;
+    }
+}
 </style>
 
 <a class="kp-dev" href="{% url 'core:devotionals' %}"><span class="kp-dev__label">Today’s devotional</span><span class="kp-dev__ref">{{ devotional.scripture_ref }}</span><span class="kp-dev__go">Read <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
