@@ -10,8 +10,8 @@
         <div class="evangelism-grid">
             <div class="evangelism-flame" aria-hidden="true">
                 <span class="evangelism-flame__glow"></span>
-                <img class="evangelism-flame__base" src="{% static 'site/kpg-flame.webp' %}" alt="">
-                <img class="evangelism-flame__fill" src="{% static 'site/kpg-flame.webp' %}" alt="">
+                <img class="evangelism-flame__base" src="{% static 'site/kpg-flame.webp' %}" alt="" width="404" height="730">
+                <img class="evangelism-flame__fill" src="{% static 'site/kpg-flame.webp' %}" alt="" width="404" height="730">
                 <span class="evangelism-flame__caption">A message of grace for every nation</span>
             </div>
             <div class="evangelism-copy">
@@ -49,14 +49,14 @@
     var heading = section.querySelector('#grace-gang-title');
     var lede = section.querySelector('.evangelism-lede');
     var header = document.querySelector('.hdr');
-    var desktop = window.matchMedia('(min-width: 900px) and (min-height: 650px)');
+    var desktop = window.matchMedia('(min-width: 901px) and (min-height: 500px)');
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     var ticking = false;
 
     function clamp(value) { return Math.max(0, Math.min(1, value)); }
     function update() {
         ticking = false;
-        if (!desktop.matches || reduced.matches) {
+        if (reduced.matches) {
             section.classList.remove('has-scroll-motion');
             section.style.setProperty('--ev-progress', '1');
             flame.style.setProperty('--ev-fill', '1');
@@ -66,6 +66,20 @@
             return;
         }
         section.classList.add('has-scroll-motion');
+        if (!desktop.matches) {
+            // Phones, tablets and short windows: nothing is pinned. The logo lights up
+            // and each line slides in as it scrolls into view.
+            var viewport = window.innerHeight;
+            var flameTop = flame.getBoundingClientRect().top;
+            var fillStart = Math.min(flameTop + window.scrollY, viewport * 0.85);
+            var fillEnd = viewport * 0.18;
+            section.style.setProperty('--ev-progress', '1');
+            flame.style.setProperty('--ev-fill', clamp((fillStart - flameTop) / Math.max(1, fillStart - fillEnd)).toFixed(3));
+            [heading, lede].concat(items).forEach(function (element) {
+                if (element.getBoundingClientRect().top < viewport * 0.88) element.classList.add('is-revealed');
+            });
+            return;
+        }
         var distance = Math.max(1, section.offsetHeight - stage.offsetHeight);
         var stickyTop = header ? header.getBoundingClientRect().height : 0;
         var sectionTop = section.getBoundingClientRect().top;
