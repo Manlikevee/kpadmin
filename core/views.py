@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.db.models import Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views import View
 from django.views.generic import TemplateView
@@ -14,7 +15,7 @@ from church.models import Branch, Devotional, Event, GalleryImage, Ministry, Pra
 from sermons.views import overlay_notes
 from sermons.youtube import get_service
 
-from .forms import ContactForm, PublicPrayerForm, PublicPraiseForm, ShuttleRequestForm, VisitForm
+from .forms import CellSignupForm, ContactForm, PublicPrayerForm, PublicPraiseForm, ShuttleRequestForm, VisitForm
 from .shuttle_pickups import pickup_groups
 
 
@@ -134,7 +135,18 @@ class AboutView(Page):
     def get_context_data(self, **kw):
         ctx = super().get_context_data(**kw)
         ctx["pastors"] = Pastor.objects.filter(is_active=True)
+        # Prayer link: the online prayer event set up in the dashboard (Events).
+        ctx["prayer_event"] = public_events().filter(online_only=True, title__icontains="prayer").first()
+        ctx.setdefault("cell_form", CellSignupForm())
+        ctx["cell_done"] = self.request.GET.get("cell") == "thanks"
         return ctx
+
+    def post(self, request, *args, **kwargs):
+        form = CellSignupForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect(reverse("core:about") + "?cell=thanks#cell")
+        return self.render_to_response(self.get_context_data(cell_form=form))
 
 
 class EvangelismView(Page):
