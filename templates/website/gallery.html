@@ -5,17 +5,11 @@
 <section class="phero dk"><div class="wrap"><div class="crumbs"><a href="{% url 'core:home' %}">Home</a><span>/</span><span>Gallery</span></div><h1>Gallery</h1><p class="lead">Moments from worship, outreach, youth and life together.</p></div></section>
 <section class="sec"><div class="wrap">
     <div class="gallery-toolbar">
-        <div class="filters gallery-types" id="galleryFilters" role="group" aria-label="Filter by photo type">
+        <div class="filters gallery-types" id="galleryFilters" role="group" aria-label="Filter by campus">
             <button class="fchip on" type="button" data-f="all" aria-pressed="true">All</button>
-            {% for value, label in gallery_categories %}<button class="fchip" type="button" data-f="{{ value }}" aria-pressed="false">{{ label }}</button>{% endfor %}
+            {% for branch in branches %}<button class="fchip" type="button" data-f="{{ branch.pk }}" aria-pressed="false">{{ branch.name }}</button>{% endfor %}
         </div>
         <div class="gallery-filter-row">
-            <label class="gallery-field" for="galleryBranch"><span>Location</span>
-                <select id="galleryBranch">
-                    <option value="">All locations</option>
-                    {% for branch in branches %}<option value="{{ branch.pk }}">{{ branch.name }}</option>{% endfor %}
-                </select>
-            </label>
             <label class="gallery-field gallery-search" for="gallerySearch"><span class="sr-only">Search photos</span>
                 <input class="search" id="gallerySearch" type="search" placeholder="Search photos…" autocomplete="off">
             </label>
@@ -23,13 +17,13 @@
     </div>
     <p class="gallery-count" id="galleryCount" aria-live="polite">{% if photos %}{{ photos|length }} photo{{ photos|length|pluralize }}{% else %}No photos yet{% endif %}</p>
     <div class="gal gallery-grid" id="gal">
-        {% for photo in photos %}<button class="gi" type="button" data-c="{{ photo.category }}" data-branch="{{ photo.branch_id|default:'' }}" data-t="{{ photo.title }}" data-d="{{ photo.get_category_display }}{% if photo.branch %} · {{ photo.branch.name }}{% endif %}" aria-label="Open photo: {{ photo.title }} ({{ photo.get_category_display }}{% if photo.branch %}, {{ photo.branch.name }}{% endif %})">
-            <span class="art gallery-art"><img src="{{ photo.image.url }}" alt="" loading="lazy" decoding="async"><span class="gi-meta" aria-hidden="true">{{ photo.get_category_display }}{% if photo.branch %} · {{ photo.branch.name }}{% endif %}</span></span>
+        {% for photo in photos %}<button class="gi" type="button" data-c="{{ photo.category }}" data-branch="{{ photo.branch_id|default:'' }}" data-t="{{ photo.title }}" data-d="{% if photo.branch %}{{ photo.branch.name }}{% endif %}" aria-label="Open photo: {{ photo.title }}{% if photo.branch %} ({{ photo.branch.name }}){% endif %}">
+            <span class="art gallery-art"><img src="{{ photo.image.url }}" alt="" loading="lazy" decoding="async">{% if photo.branch %}<span class="gi-meta" aria-hidden="true">{{ photo.branch.name }}</span>{% endif %}</span>
         </button>{% endfor %}
     </div>
     <div class="gallery-empty" id="galleryEmpty"{% if photos %} hidden{% endif %}>
         <h2 id="galleryEmptyTitle">{% if photos %}No photos match these filters{% else %}No photos here yet{% endif %}</h2>
-        <p id="galleryEmptyText">{% if photos %}Try another photo type, location or search term.{% else %}New church photos will appear here.{% endif %}</p>
+        <p id="galleryEmptyText">{% if photos %}Try another campus or search term.{% else %}New church photos will appear here.{% endif %}</p>
     </div>
     <div class="gallery-more-wrap">
         <button class="btn btn-o" id="galleryMore" type="button"{% if not photos %} hidden{% endif %}>Load more photos</button>

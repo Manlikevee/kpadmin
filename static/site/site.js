@@ -117,13 +117,22 @@ if (cd) {
     var shown = 0;
     var params = new URLSearchParams(window.location.search);
 
-    chips.forEach(function (chip) { if (chip.dataset.f === params.get('type')) activeCategory = chip.dataset.f });
+    var wantedCampus = params.get('campus') || params.get('branch');
+    chips.forEach(function (chip) { if (chip.dataset.f === wantedCampus) activeCategory = chip.dataset.f });
+    // The chips are campuses. A campus with no photos of its own shows the general (untagged) photos.
+    var campusHasPhotos = function (id) { return cards.some(function (card) { return card.dataset.branch === id }) };
+    // "All" mixes the campuses in a fresh random order on each visit; a campus tab keeps newest first.
+    var shuffled = cards.slice();
+    for (var shuffleAt = shuffled.length - 1; shuffleAt > 0; shuffleAt--) {
+      var shufflePick = Math.floor(Math.random() * (shuffleAt + 1)), shuffleHeld = shuffled[shuffleAt];
+      shuffled[shuffleAt] = shuffled[shufflePick]; shuffled[shufflePick] = shuffleHeld;
+    }
     if (branchSelect && params.get('branch')) branchSelect.value = params.get('branch');
     if (searchField && params.get('q')) searchField.value = params.get('q');
 
     var galleryPlural = function (n) { return n === 1 ? 'photo' : 'photos' };
     var matches = function (card) {
-      if (activeCategory !== 'all' && card.dataset.c.split(' ').indexOf(activeCategory) < 0) return false;
+      if (activeCategory !== 'all' && card.dataset.branch !== (campusHasPhotos(activeCategory) ? activeCategory : '')) return false;
       if (branchSelect && branchSelect.value && card.dataset.branch !== branchSelect.value) return false;
       var term = searchField ? searchField.value.trim().toLowerCase() : '';
       if (!term) return true;
@@ -138,7 +147,7 @@ if (cd) {
     var syncUrl = function () {
       if (!window.history || !history.replaceState) return;
       var next = new URLSearchParams();
-      if (activeCategory !== 'all') next.set('type', activeCategory);
+      if (activeCategory !== 'all') next.set('campus', activeCategory);
       if (branchSelect && branchSelect.value) next.set('branch', branchSelect.value);
       if (searchField && searchField.value.trim()) next.set('q', searchField.value.trim());
       var qs = next.toString();
@@ -152,7 +161,10 @@ if (cd) {
       updateCount();
     };
     var refreshGallery = function () {
-      filtered = cards.filter(matches);
+      var ordered = activeCategory === 'all' ? shuffled : cards;
+      ordered.forEach(function (card) { gal.appendChild(card) });
+      gal.classList.toggle('gallery-one-campus', activeCategory !== 'all');
+      filtered = ordered.filter(matches);
       cards.forEach(function (card) { card.hidden = true });
       shown = 0;
       chips.forEach(function (chip) {

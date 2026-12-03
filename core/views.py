@@ -3,7 +3,7 @@ from datetime import timedelta
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -164,7 +164,8 @@ class GalleryView(Page):
         # the progressive reveal run client-side so filtering never reloads the page.
         ctx.update(
             photos=GalleryImage.objects.select_related("branch").order_by("-uploaded_at", "-pk"),
-            branches=Branch.objects.order_by("name"),
+            # Campus chips: campuses that already have photos come first.
+            branches=Branch.objects.annotate(photo_total=Count("gallery_images")).order_by("-photo_total", "name"),
             gallery_categories=GalleryImage.Category.choices,
         )
         return ctx
