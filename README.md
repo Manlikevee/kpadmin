@@ -67,6 +67,7 @@ Covers: profile signals, registration, branch relationships, role/branch permiss
 `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DB_*`, `USE_SQLITE`,
 `YOUTUBE_API_KEY`, `YOUTUBE_CHANNEL_ID` (default `UC_ZPT2rA26JsWdO-FnJUhQQ`), `YOUTUBE_CACHE_SECONDS` (900), `YOUTUBE_LIVE_CACHE_SECONDS` (120),
 `REDIS_URL` (optional shared cache), `CORS_ALLOWED_ORIGINS`, `JWT_ACCESS_MINUTES`, `JWT_REFRESH_DAYS`, `BIBLE_MAX_UPLOAD_MB`, email settings.
+`SHUTTLE_SHEET_SECRET_URL` (optional): the shuttle team's Google Sheet script link, including its `?key=`. Each Shuttle page booking is also copied there; leave it empty to turn that off.
 No secret is hardcoded and the YouTube key is only ever used server-side.
 
 ## Roles (enforced server-side in views *and* API)
