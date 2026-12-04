@@ -73,7 +73,8 @@
             var viewport = window.innerHeight;
             var flameTop = flame.getBoundingClientRect().top;
             var fillStart = Math.min(flameTop + window.scrollY, viewport * 0.85);
-            var fillEnd = viewport * 0.18;
+            // Fully lit by the time the logo reaches the middle of the screen.
+            var fillEnd = viewport * 0.55 - flame.offsetHeight / 2;
             section.style.setProperty('--ev-progress', '1');
             flame.style.setProperty('--ev-fill', clamp((fillStart - flameTop) / Math.max(1, fillStart - fillEnd)).toFixed(3));
             [heading, lede].concat(items).forEach(function (element) {
