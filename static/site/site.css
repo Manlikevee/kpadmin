@@ -565,11 +565,12 @@ details[open] > summary::after { transform: rotate(45deg) }
 .evangelism-scroll { --ev-progress: 0; position: relative; min-height: 300svh; color: var(--ink); background: var(--bg); isolation: isolate }
 .evangelism-stage { position: sticky; top: 72px; display: grid; align-items: center; height: calc(100svh - 72px); min-height: 0; overflow: hidden }
 .evangelism-grid { width: 100%; max-width: 1320px; margin-inline: auto; padding: clamp(.6rem, 3svh, 5rem) clamp(1.5rem, 5vw, 5rem) clamp(1.2rem, 5.5svh, 5rem); display: grid; grid-template-columns: minmax(220px, .78fr) minmax(0, 1.22fr); gap: clamp(2rem, 7vw, 7rem); align-items: center }
-.evangelism-flame { --ev-fill: 0; position: relative; width: min(100%, 330px, calc((100svh - 72px) * .4)); aspect-ratio: 214 / 377; justify-self: center; transform: scale(calc(.88 + .12 * var(--ev-fill))); transform-origin: 50% 100%; transition: transform .35s ease-out }
-.evangelism-flame__base, .evangelism-flame__fill { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain }
-.evangelism-flame__base { opacity: .36; filter: grayscale(.85) saturate(.3) }
-.evangelism-flame__fill { clip-path: inset(calc((1 - var(--ev-fill)) * 100%) 0 0 0); filter: drop-shadow(0 0 30px rgba(240, 152, 38, .2)) }
-.evangelism-flame__glow { position: absolute; z-index: -1; left: 50%; top: 54%; width: 190%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(244, 140, 40, .22), rgba(240, 97, 44, .08) 38%, transparent 68%); opacity: calc(.15 + var(--ev-fill) * .85) }
+.evangelism-flame { --ev-fill: 0; position: relative; width: min(100%, 360px, calc((100svh - 72px) * .5)); aspect-ratio: 1 / 1; justify-self: center; transform: scale(calc(.96 + .04 * var(--ev-fill))); transform-origin: 50% 50%; transition: transform .35s ease-out }
+.evangelism-flame__badge, .evangelism-flame__base, .evangelism-flame__fill { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain }
+/* The round badge (black disc, white ring) always shows in full; only the flame inside lights up. */
+.evangelism-flame__base { opacity: .3; filter: saturate(.45) }
+.evangelism-flame__fill { --ev-reveal: calc(var(--ev-fill) * 100%); -webkit-mask-image: linear-gradient(to top, #000 0%, #000 calc(var(--ev-reveal) - 6%), transparent calc(var(--ev-reveal) + 12%)); mask-image: linear-gradient(to top, #000 0%, #000 calc(var(--ev-reveal) - 6%), transparent calc(var(--ev-reveal) + 12%)); filter: drop-shadow(0 0 24px rgba(240, 152, 38, .25)) }
+.evangelism-flame__glow { position: absolute; z-index: -1; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(244, 140, 40, .22), rgba(240, 97, 44, .08) 38%, transparent 68%); opacity: calc(.15 + var(--ev-fill) * .85) }
 .evangelism-flame__caption { position: absolute; inset: calc(100% + .7rem) 0 auto; color: var(--muted); text-align: center; font-size: .78rem; letter-spacing: .05em }
 .evangelism-copy { max-width: 760px }
 .evangelism-copy h2 { margin: 0; font-size: clamp(1.7rem, min(5.3vw, 8.2svh), 5.2rem); line-height: 1.02; letter-spacing: -.04em }
@@ -591,11 +592,11 @@ details[open] > summary::after { transform: rotate(45deg) }
   .evangelism-scroll { min-height: 0 }
   .evangelism-stage { position: relative; top: auto; height: auto; min-height: 0; padding: 5rem 0 4rem; overflow: visible }
   .evangelism-grid { grid-template-columns: 1fr; gap: 4rem; max-width: 760px }
-  .evangelism-flame { width: min(34vw, 210px); min-width: 135px; --ev-fill: 1 }
+  .evangelism-flame { width: min(44vw, 240px); min-width: 160px; --ev-fill: 1 }
   .evangelism-scroll-hint { display: none }
 }
 @media(max-width:520px) {
   .evangelism-grid { padding-inline: 1.25rem }
-  .evangelism-flame { width: 150px }
+  .evangelism-flame { width: 190px }
   .evangelism-values li { grid-template-columns: 1.8rem 1fr; gap: .65rem; padding-block: 1rem }
 }
