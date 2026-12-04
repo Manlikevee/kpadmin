@@ -267,6 +267,9 @@ YOUTUBE_CACHE_SECONDS = env_int("YOUTUBE_CACHE_SECONDS", 900)
 YOUTUBE_LIVE_CACHE_SECONDS = env_int("YOUTUBE_LIVE_CACHE_SECONDS", 120)
 YOUTUBE_STALE_SECONDS = 60 * 60 * 24 * 7
 BIBLE_MAX_UPLOAD_MB = env_int("BIBLE_MAX_UPLOAD_MB", 25)
+# Shuttle bookings are also copied to the shuttle team's Google Sheet. Set this to the
+# Sheet script's full link (including ?key=...). Leave it empty to turn the copy off.
+SHUTTLE_SHEET_SECRET_URL = os.environ.get("SHUTTLE_SHEET_SECRET_URL", "").strip()
 # When True the API refuses registration without a verified email code (the mobile app always verifies).
 REQUIRE_EMAIL_VERIFICATION = env_bool("REQUIRE_EMAIL_VERIFICATION", False)
 

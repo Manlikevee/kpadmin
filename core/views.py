@@ -17,6 +17,7 @@ from sermons.youtube import get_service
 
 from .forms import CellSignupForm, ContactForm, PublicPrayerForm, PublicPraiseForm, ShuttleRequestForm, VisitForm
 from .shuttle_pickups import pickup_groups
+from .shuttle_sheet import send_booking
 
 
 def public_events():
@@ -350,6 +351,11 @@ class ShuttleView(FormPage):
     def prepare(self, request, obj):
         obj.kind = "shuttle"
         obj.subject = "Shuttle request"
+
+    def save(self, request, form):
+        obj = super().save(request, form)
+        send_booking(obj, form.cleaned_data.get("pickup_summary", ""), form.cleaned_data.get("passengers", 1))
+        return obj
 
 
 class PrayerView(FormPage):
