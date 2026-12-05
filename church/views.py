@@ -401,7 +401,13 @@ class ApplicationDecision(StaffRequiredMixin, View):
 def apply_worker(request):
     """Any signed-in non-staff user can apply and track their application status."""
     user = request.user
-    form = forms.WorkerApplicationForm(request.POST or None)
+    # Arriving from a ministry page (?ministry=<id>) pre-selects that ministry and its branch.
+    initial = {}
+    wanted = request.GET.get("ministry", "")
+    picked = Ministry.objects.filter(is_active=True, pk=int(wanted)).first() if wanted.isascii() and wanted.isdigit() and len(wanted) < 10 else None
+    if picked and (picked.branch is None or picked.branch.is_active):
+        initial = {"ministry": picked, "branch": picked.branch}
+    form = forms.WorkerApplicationForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
         try:
