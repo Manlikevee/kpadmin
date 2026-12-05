@@ -6,4 +6,4 @@
 <label>Password<span class="pw"><input type="password" name="password" id="id_password" required placeholder="Enter your password" autocomplete="current-password"><button type="button" id="sh">Show</button></span></label>
 <div class="row2"><span></span><a href="{% url 'accounts:password_reset' %}">Forgot password?</a></div>
 <button class="btn p big" type="submit">Sign in</button></form>
-<p style="margin-top:16px;text-align:center">New here? <a href="{% url 'accounts:register' %}">Create an account</a></p>{% endblock %}
+<p style="margin-top:16px;text-align:center">New here? <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>{% endblock %}

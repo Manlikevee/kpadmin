@@ -62,3 +62,39 @@ class AuthTests(TestCase):
         u.refresh_from_db()
         self.assertEqual(u.role, User.Role.MEMBER)
         self.assertEqual(u.first_name, "New")
+
+
+class SignUpNextTests(TestCase):
+    def test_register_page_keeps_safe_next_and_drops_unsafe(self):
+        r = self.client.get(reverse("accounts:register"), {"next": "/portal/apply/?ministry=1"})
+        self.assertEqual(r.context["next"], "/portal/apply/?ministry=1")
+        for bad in ("https://evil.example.com/", "//evil.example.com", "javascript:alert(1)"):
+            self.assertEqual(self.client.get(reverse("accounts:register"), {"next": bad}).context["next"], "")
+
+    def test_signed_in_visitor_follows_next(self):
+        make_user("in@example.org")
+        self.client.login(username="in@example.org", password="pass12345!Xy")
+        r = self.client.get(reverse("accounts:register"), {"next": "/portal/apply/?ministry=1"})
+        self.assertRedirects(r, "/portal/apply/?ministry=1", fetch_redirect_response=False)
+        r = self.client.get(reverse("accounts:register"), {"next": "https://evil.example.com/"})
+        self.assertRedirects(r, reverse("church:home"), fetch_redirect_response=False)
+
+
+class ApplyPreselectTests(TestCase):
+    def test_ministry_link_preselects_and_junk_is_ignored(self):
+        from church.models import Ministry
+        branch = Branch.objects.create(name="Test Branch")
+        ministry = Ministry.objects.create(name="Choir", branch=branch)
+        make_user("ap@example.org")
+        self.client.login(username="ap@example.org", password="pass12345!Xy")
+        url = reverse("church:apply")
+        form = self.client.get(url, {"ministry": ministry.pk}).context["form"]
+        self.assertEqual(form.initial.get("ministry"), ministry)
+        self.assertEqual(form.initial.get("branch"), branch)
+        for junk in ("abc", "-1", "999999", "", "\u00b2", "1" * 30):
+            r = self.client.get(url, {"ministry": junk})
+            self.assertEqual(r.status_code, 200)
+            self.assertFalse(r.context["form"].initial)
+        branch.is_active = False
+        branch.save()
+        self.assertFalse(self.client.get(url, {"ministry": ministry.pk}).context["form"].initial)

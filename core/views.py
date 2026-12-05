@@ -219,7 +219,7 @@ class EventsView(Page):
         branch = self.request.GET.get("branch")
         now = timezone.now()
         events = public_events().filter(Q(start_at__gte=now) | ~Q(repeat=Event.Repeat.NONE))
-        if branch and branch.isdigit():
+        if branch and branch.isascii() and branch.isdigit():
             events = events.filter(Q(branch_id=branch) | Q(branch__isnull=True))
 
         upcoming = []
