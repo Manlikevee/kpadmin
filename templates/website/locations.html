@@ -1,7 +1,7 @@
 {% extends "website/base.html" %}{% load static %}
 {% block title %}Locations · KP Global{% endblock %}
 {% block description %}Find a KP Global campus near you.{% endblock %}
-{% block content %}<section class="phero dk"><div class="wrap"><div class="crumbs"><a href="{% url 'core:home' %}">Home</a><span>/</span><span>Locations</span></div><h1>Find a location</h1><p class="lead">Find the KP Global branch closest to you.</p></div></section>
+{% block content %}<section class="phero dk"><div class="wrap"><div class="crumbs"><a href="{% url 'core:home' %}">Home</a><span>/</span><span>Locations</span></div><h1>Find a location</h1><p class="lead">Find the KP Global campus closest to you.</p></div></section>
 <section class="sec"><div class="wrap"><div class="loc"><div><label class="field" style="margin-bottom:16px">Search by area or name<input id="locq" type="search" placeholder="e.g. Northfield"></label><div class="llist">{% for b in branches %}<button class="lc" type="button" data-n="{{ b.name }}" data-a="{{ b.address }}{% if b.city %}, {{ b.city }}{% endif %}" data-t="{{ b.service_time_lines|join:' · ' }}" data-p="{{ b.phone }}"><b>{{ b.name }}</b><span>{{ b.address }}{% if b.city %}, {{ b.city }}{% endif %}</span><span>{{ b.service_time_lines|join:" · " }}</span></button>{% empty %}<p class="lead">Locations coming soon.</p>{% endfor %}</div><p class="empty" id="locEmpty" hidden>No campus found. Try another area.</p></div>
 <div class="mapbox" id="mapbox"><svg class="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect class="land" width="1000" height="700"/>
 <path class="water" d="M-20 520C120 470 220 560 340 530S520 430 600 470 780 600 1020 560V720H-20z"/>
