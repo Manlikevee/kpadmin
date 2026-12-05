@@ -3,12 +3,12 @@ import os
 
 from django.conf import settings
 from django.db import models
-from cloudinary_storage.storage import RawMediaCloudinaryStorage
+from church.storage import MediaStorage
 
 
 def bible_upload_to(instance, filename):
     """
-    Store Bible translation JSON files in the Cloudinary bible folder.
+    Store Bible translation JSON files in MEDIA_ROOT/bible/.
     Example: bible/KJV_bible.json
     """
     version_name = instance.name.strip().upper()
@@ -41,7 +41,7 @@ class BibleTranslation(models.Model):
 
     file = models.FileField(
         upload_to=bible_upload_to,
-        storage=RawMediaCloudinaryStorage(),
+        storage=MediaStorage(),
         max_length=200,
         help_text="Upload the Bible translation JSON file.",
     )
@@ -78,8 +78,7 @@ class BibleTranslation(models.Model):
             self.name = self.name.strip().upper()
 
         # Do not call self.file.size here.
-        # Cloudinary storage may raise KeyError if its response
-        # does not contain a content-length header.
+        # The upload view records the size from the uploaded file directly.
         super().save(*args, **kwargs)
 
     @property

@@ -487,7 +487,7 @@ class BibleAdminDetail(APIView):
             bible_services.delete_translation(obj)
         except Exception:
             logger.exception("Bible translation delete failed")
-            return Response({"detail": "Deletion failed. Check Cloudinary and try again."},
+            return Response({"detail": "Deletion failed. Please check the server logs and try again."},
                             status=status.HTTP_502_BAD_GATEWAY)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -510,7 +510,7 @@ class BibleAdminReplace(APIView):
                                                upload=form.cleaned_data["file"], user=request.user)
         except Exception:
             logger.exception("Bible translation replace failed")
-            return Response({"detail": "Replacement failed. Check Cloudinary and try again."},
+            return Response({"detail": "Replacement failed. Please check the server logs and try again."},
                             status=status.HTTP_502_BAD_GATEWAY)
         return Response(a.BibleTranslationAdminSerializer(obj, context={"request": request}).data)
 

@@ -1,24 +1,11 @@
-from pathlib import Path
-from cloudinary_storage.storage import MediaCloudinaryStorage
+"""Local upload storage shared by the site's uploaded media fields."""
+from django.core.files.storage import FileSystemStorage
 
 
-class StoryMediaCloudinaryStorage(MediaCloudinaryStorage):
-    VIDEO_EXTENSIONS = {
-        ".mp4",
-        ".mov",
-        ".webm",
-        ".m4v",
-        ".avi",
-        ".mkv",
-        ".mpeg",
-        ".mpg",
-        ".3gp",
-    }
+class MediaStorage(FileSystemStorage):
+    """Use MEDIA_ROOT and MEDIA_URL so dev and cPanel paths come from settings."""
 
-    def _get_resource_type(self, name):
-        extension = Path(name).suffix.lower()
 
-        if extension in self.VIDEO_EXTENSIONS:
-            return "video"
-
-        return "image"
+# Existing migrations import this historical class name. Keep the alias so
+# databases can replay those migrations without needing Cloudinary at runtime.
+StoryMediaCloudinaryStorage = MediaStorage

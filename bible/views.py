@@ -95,7 +95,7 @@ class BibleReplaceView(SuperAdminRequiredMixin, View):
                 messages.success(request, f"{obj.name} replaced successfully.")
             except Exception:
                 logger.exception("Bible translation replace failed")
-                messages.error(request, "Replacement failed. Check Cloudinary and try again.")
+                messages.error(request, "Replacement failed. Please check the server logs and try again.")
         else:
             for errors in form.errors.values():
                 for error in errors:
@@ -110,26 +110,14 @@ class BibleDeleteView(SuperAdminRequiredMixin, View):
         name = obj.name
 
         try:
-            if obj.file:
-                from cloudinary import uploader
-
-                # Use the stored Cloudinary public ID, not file.path.
-                uploader.destroy(
-                    obj.file.name,
-                    resource_type="raw",
-                    invalidate=True,
-                )
-
-            obj.delete()
+            services.delete_translation(obj)
 
             messages.success(
                 request,
                 f"{name} deleted successfully.",
             )
         except Exception:
-            messages.error(
-                request,
-                "Deletion failed. Check Cloudinary and try again.",
-            )
+            logger.exception("Bible translation delete failed")
+            messages.error(request, "Deletion failed. Please check the server logs and try again.")
 
         return redirect("bible:list")

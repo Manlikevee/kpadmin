@@ -37,11 +37,17 @@ if not SECRET_KEY:
     else:
         raise ImproperlyConfigured("Set DJANGO_SECRET_KEY (see .env.example).")
 
-ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+ALLOWED_HOSTS = env_list(
+    "DJANGO_ALLOWED_HOSTS",
+    "localhost,127.0.0.1" if DEBUG else "kingsportalglobal.org,www.kingsportalglobal.org",
+)
 if DEBUG and env_bool("DJANGO_DEBUG_ALLOW_ANY_HOST", True):
     # Development convenience: lets a phone on your Wi-Fi reach http://<pc-ip>:8000. Never active when DEBUG=False.
     ALLOWED_HOSTS = ["*"]
-CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+CSRF_TRUSTED_ORIGINS = env_list(
+    "DJANGO_CSRF_TRUSTED_ORIGINS",
+    "" if DEBUG else "https://kingsportalglobal.org,https://www.kingsportalglobal.org",
+)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -51,6 +57,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
+    # Kept installed because older migrations refer to the Cloudinary storage
+    # classes. New uploads use local filesystem storage.
     "cloudinary_storage",
     "cloudinary",
     # third party
@@ -149,25 +157,26 @@ USE_I18N = True
 USE_TZ = True
 
 # --- Static / media ---------------------------------------------------------
-CLOUDINARY_STORAGE = {
-    "CLOUD_NAME": os.environ.get("CLOUDINARY_CLOUD_NAME", "").strip(),
-    "API_KEY": os.environ.get("CLOUDINARY_API_KEY", "").strip(),
-    "API_SECRET": os.environ.get("CLOUDINARY_API_SECRET", "").strip(),
-    "RESOURCE_TYPE": "raw",
-    "INVALIDATE": True,
-}
-
 # Static files: CSS, JavaScript, logos, etc.
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT = Path(os.environ.get(
+    "DJANGO_STATIC_ROOT",
+    str(BASE_DIR / "staticfiles" if DEBUG else Path.home() / "public_html" / "static"),
+))
 
-# Uploaded media files: Cloudinary
+# Uploaded media stays in the project media folder during development. On
+# cPanel, public_html/media is directly served by Apache and writable by the
+# Passenger application user. Override with DJANGO_MEDIA_ROOT if needed.
 MEDIA_URL = "/media/"
+MEDIA_ROOT = Path(os.environ.get(
+    "DJANGO_MEDIA_ROOT",
+    str(BASE_DIR / "media" if DEBUG else Path.home() / "public_html" / "media"),
+))
 
 STORAGES = {
     "default": {
-        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
@@ -274,5 +283,9 @@ SHUTTLE_SHEET_SECRET_URL = os.environ.get("SHUTTLE_SHEET_SECRET_URL", "").strip(
 REQUIRE_EMAIL_VERIFICATION = env_bool("REQUIRE_EMAIL_VERIFICATION", False)
 
 if not DEBUG:
+    # cPanel/Apache terminates HTTPS before forwarding the request to Passenger.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", True)
+    SECURE_HSTS_SECONDS = env_int("DJANGO_SECURE_HSTS_SECONDS", 31_536_000)
     SESSION_COOKIE_SECURE = env_bool("DJANGO_SECURE_COOKIES", True)
     CSRF_COOKIE_SECURE = env_bool("DJANGO_SECURE_COOKIES", True)

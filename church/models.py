@@ -10,7 +10,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.text import slugify
 
-from church.storage import StoryMediaCloudinaryStorage
+from church.storage import MediaStorage
 
 User = settings.AUTH_USER_MODEL
 
@@ -87,7 +87,7 @@ class Pastor(TimeStamped):
     bio = models.TextField(blank=True)
     # Kept as a fallback for portraits entered before image uploads were added.
     photo_url = models.URLField(blank=True)
-    photo = models.ImageField(upload_to="pastors/", storage=StoryMediaCloudinaryStorage(), blank=True)
+    photo = models.ImageField(upload_to="pastors/", storage=MediaStorage(), blank=True)
     display_order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
 
@@ -111,7 +111,7 @@ class GalleryImage(models.Model):
     branch = models.ForeignKey(
         Branch, null=True, blank=True, on_delete=models.SET_NULL, related_name="gallery_images"
     )
-    image = models.ImageField(upload_to="gallery/%Y/%m/", storage=StoryMediaCloudinaryStorage())
+    image = models.ImageField(upload_to="gallery/%Y/%m/", storage=MediaStorage())
     uploaded_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:
@@ -524,7 +524,7 @@ class Story(TimeStamped):
     caption = models.CharField(max_length=240, blank=True)
     media = models.FileField(
         upload_to="stories/",
-        storage=StoryMediaCloudinaryStorage(),
+        storage=MediaStorage(),
         blank=True,
     )
     is_video = models.BooleanField(default=False)
