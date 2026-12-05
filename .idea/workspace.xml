@@ -5,7 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="53a4340c-028d-4f9f-9eeb-2085bf816e33" name="Changes" comment="Online-only events now have an admin toggle and required join link. The homepage countdown skips them, while a separate banner is scheduled to appear one hour before the event, remain through its end, and open the join link.">
-      <change beforePath="$PROJECT_DIR$/templates/website/praise.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/website/praise.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/website/ministry-detail.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/website/ministry-detail.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -101,30 +101,6 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1792842501816</updated>
-    </task>
-    <task id="LOCAL-00017" summary="vee">
-      <option name="closed" value="true" />
-      <created>1793268812403</created>
-      <option name="number" value="00017" />
-      <option name="presentableId" value="LOCAL-00017" />
-      <option name="project" value="LOCAL" />
-      <updated>1793268812403</updated>
-    </task>
-    <task id="LOCAL-00018" summary="vee">
-      <option name="closed" value="true" />
-      <created>1793442862699</created>
-      <option name="number" value="00018" />
-      <option name="presentableId" value="LOCAL-00018" />
-      <option name="project" value="LOCAL" />
-      <updated>1793442862699</updated>
-    </task>
-    <task id="LOCAL-00019" summary="vee">
-      <option name="closed" value="true" />
-      <created>1793442876255</created>
-      <option name="number" value="00019" />
-      <option name="presentableId" value="LOCAL-00019" />
-      <option name="project" value="LOCAL" />
-      <updated>1793442876255</updated>
     </task>
     <task id="LOCAL-00020" summary="vee">
       <option name="closed" value="true" />
@@ -494,7 +470,31 @@
       <option name="project" value="LOCAL" />
       <updated>1796504702661</updated>
     </task>
-    <option name="localTasksCounter" value="66" />
+    <task id="LOCAL-00066" summary="Online-only events now have an admin toggle and required join link. The homepage countdown skips them, while a separate banner is scheduled to appear one hour before the event, remain through its end, and open the join link.">
+      <option name="closed" value="true" />
+      <created>1796504947489</created>
+      <option name="number" value="00066" />
+      <option name="presentableId" value="LOCAL-00066" />
+      <option name="project" value="LOCAL" />
+      <updated>1796504947489</updated>
+    </task>
+    <task id="LOCAL-00067" summary="Online-only events now have an admin toggle and required join link. The homepage countdown skips them, while a separate banner is scheduled to appear one hour before the event, remain through its end, and open the join link.">
+      <option name="closed" value="true" />
+      <created>1796505147676</created>
+      <option name="number" value="00067" />
+      <option name="presentableId" value="LOCAL-00067" />
+      <option name="project" value="LOCAL" />
+      <updated>1796505147676</updated>
+    </task>
+    <task id="LOCAL-00068" summary="Online-only events now have an admin toggle and required join link. The homepage countdown skips them, while a separate banner is scheduled to appear one hour before the event, remain through its end, and open the join link.">
+      <option name="closed" value="true" />
+      <created>1796505174409</created>
+      <option name="number" value="00068" />
+      <option name="presentableId" value="LOCAL-00068" />
+      <option name="project" value="LOCAL" />
+      <updated>1796505174409</updated>
+    </task>
+    <option name="localTasksCounter" value="69" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">

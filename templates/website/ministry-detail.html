@@ -25,6 +25,6 @@
         </div>
 
         {% if ministry.leader %}<p><strong>Ministry leader:</strong> {{ ministry.leader.display_name }}</p>{% endif %}</article><aside class="panel"><h3>Interested in serving?</h3><p class="muted">You can apply to serve with this ministry. It takes three steps:</p>
-<ol class="steps"><li><strong>Create a free account</strong>, or sign in if you already have one. Serving is linked to your account, so this comes first.</li><li><strong>Fill in the short application.</strong> Check your branch and ministry, then tell us a little about yourself.</li><li><strong>We review it.</strong> You'll get a notification in your account once it has been reviewed.</li></ol>
+<ol class="steps"><li><strong>Create a free account</strong>, or sign in if you already have one. Serving is linked to your account, so this comes first.</li><li><strong>Fill in the short application.</strong> Check your campus and ministry, then tell us a little about yourself.</li><li><strong>We review it.</strong> You'll get a notification in your account once it has been reviewed.</li></ol>
 <a class="btn btn-p btn-w" href="{% url 'church:apply' %}?ministry={{ ministry.pk }}">Apply to Become a Worker</a><p style="margin-top:16px"><a class="link" href="{% url 'core:ministries' %}">View all ministries</a></p></aside></div></section>
 {% endblock %}
