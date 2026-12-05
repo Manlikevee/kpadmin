@@ -460,7 +460,7 @@ details[open] > summary::after { transform: rotate(45deg) }
   .drawer { position: fixed; inset: 72px 0 0 0; z-index: 49; background: var(--bg); padding: 24px; display: none; overflow: auto }
   .drawer.open { display: block }
   .drawer a { display: block; padding: 16px 4px; font-family: var(--display); font-size: 1.6rem; font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--line); letter-spacing: -.02em }
-  .drawer .btn { margin-top: 20px; font-family: var(--body); font-size: 16px; border: 1.5px solid transparent }
+  .drawer .btn { display: flex; justify-content: center; text-align: center; margin-top: 20px; padding: 16px 24px; font-family: var(--body); font-size: 19px; font-weight: 700; letter-spacing: 0; border: 1.5px solid transparent }
   .hero .wrap, .sgrid, .evwrap, .split, .two, .loc, .giveb .wrap { grid-template-columns: 1fr }
   .evwrap .stick { position: static }
   .medal { margin-top: 24px }
@@ -495,7 +495,13 @@ details[open] > summary::after { transform: rotate(45deg) }
   .cards3, .tiles, .quotes, .fgrid2 { grid-template-columns: 1fr }
   .q { padding: 24px 0; border-inline-start: 0; border-top: 1px solid var(--line) }
   .q:first-child { border-top: 0; padding-top: 0 }
-  .fgrid { grid-template-columns: 1fr }
+  /* Phone footer: Explore and Connect side by side; brand, Visit and Follow full width; Follow links in one row. */
+  .fgrid { grid-template-columns: 1fr 1fr; gap: 28px 20px }
+  .fgrid > * { min-width: 0 }
+  .fgrid li { overflow-wrap: anywhere }
+  .fgrid > .fcol-wide { grid-column: 1 / -1 }
+  .fgrid > .fcol-row ul { display: flex; flex-wrap: wrap; gap: 8px clamp(6px, calc(6px + (100vw - 320px) * .23), 22px) }
+  .fbot { margin-top: 32px }
   .gal { grid-template-columns: 1fr }
   .wall { columns: 1 }
   .gallery-filter-row { display: grid; gap: 10px }
@@ -526,6 +532,8 @@ details[open] > summary::after { transform: rotate(45deg) }
 .phero { border-bottom: 1px solid var(--line) }
 .time .d { min-width: 0 }
 @media(max-width:720px) { .hdr .act .btn-p { display: none } .hdr .wrap { height: 64px } .drawer { inset: 64px 0 0 0 } }
+/* Narrow desktops (just above the menu breakpoint): tighten the header so it never runs wider than the screen. */
+@media(min-width:1081px) and (max-width:1180px) { .hdr .wrap { gap: 12px } .nav { margin-inline-start: 8px } .nav a { padding: 8px 9px } }
 
 /* ---------- live banner + flash messages ---------- */
 .live-banner { background: #d92d20; color: #fff; font-size: 14px }
@@ -542,6 +550,18 @@ details[open] > summary::after { transform: rotate(45deg) }
 .live-banner[hidden] { display: none }
 .flash { border: 1px solid rgba(0,0,0,.12); border-radius: 12px; padding: 12px 16px; margin: 8px 0; background: #fff8ec }
 .flash.success { border-color: #4caf7a } .flash.error { border-color: #d9534f }
+/* Confirmation pop-up: site messages (form thank-yous and errors) shown as a centred card. Without JavaScript they stay as the strip above. */
+.pop { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; overscroll-behavior: contain; background: rgba(8, 8, 8, .62); animation: popfade .18s ease-out }
+.pop__card { width: min(100%, 420px); min-width: 0; max-height: calc(100dvh - 40px); overflow: auto; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 28px 24px 22px; text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, .35); animation: poprise .22s ease-out }
+.pop__icon { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: var(--brand-ink); font-size: 28px; font-weight: 700; line-height: 1 }
+.pop--error .pop__icon { background: #d9534f; color: #fff }
+.pop__msg { overflow-wrap: anywhere; margin: 0 0 6px; font-size: 17px; line-height: 1.45; font-weight: 600 }
+.pop__msg + .pop__msg { margin-top: 10px }
+.pop__ok { margin-top: 16px; min-width: 140px }
+html.pop-open { overflow: hidden }
+@keyframes popfade { from { opacity: 0 } }
+@keyframes poprise { from { opacity: 0; transform: translateY(10px) scale(.98) } }
+@media(prefers-reduced-motion:reduce) { .pop, .pop__card { animation: none } }
 .form .errorlist, .errorlist { color: #b42318; list-style: none; padding: 0; margin: 4px 0 0; font-size: 13px }
 
 /* Keep ministry summaries compact while preserving the full text on detail pages. */

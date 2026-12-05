@@ -146,6 +146,7 @@ class AboutView(Page):
         form = CellSignupForm(request.POST)
         if form.is_valid():
             form.save()
+            messages.success(request, "Thank you. Your details have been received and someone will be in touch about a cell near you.")
             return redirect(reverse("core:about") + "?cell=thanks#cell")
         return self.render_to_response(self.get_context_data(cell_form=form))
 
