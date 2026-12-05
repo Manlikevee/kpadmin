@@ -532,6 +532,8 @@ details[open] > summary::after { transform: rotate(45deg) }
 .phero { border-bottom: 1px solid var(--line) }
 .time .d { min-width: 0 }
 @media(max-width:720px) { .hdr .act .btn-p { display: none } .hdr .wrap { height: 64px } .drawer { inset: 64px 0 0 0 } }
+/* Narrow desktops (just above the menu breakpoint): tighten the header so it never runs wider than the screen. */
+@media(min-width:1081px) and (max-width:1180px) { .hdr .wrap { gap: 12px } .nav { margin-inline-start: 8px } .nav a { padding: 8px 9px } }
 
 /* ---------- live banner + flash messages ---------- */
 .live-banner { background: #d92d20; color: #fff; font-size: 14px }
