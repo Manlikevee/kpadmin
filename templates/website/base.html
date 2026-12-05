@@ -4,7 +4,7 @@
 <title>{% block title %}KP Global · Come as you are{% endblock %}</title><meta name="description" content="{% block description %}KP Global church. Join us for worship, sermons, events and community.{% endblock %}">
 <link rel="icon" href="{% static 'site/favicon.png' %}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="{{ font_settings.google_font_url|default:'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap' }}" rel="stylesheet"><link rel="stylesheet" href="{% static 'site/site.css' %}?v=evangelism-20261204">
+<link href="{{ font_settings.google_font_url|default:'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap' }}" rel="stylesheet"><link rel="stylesheet" href="{% static 'site/site.css' %}?v=polish-20261205b">
 <script>try{var t=localStorage.getItem("kp-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 {% block extra_head %}{% endblock %}</head><body><a class="skip" href="#main">Skip to content</a>
 {% if online_event %}<div class="live-banner online-event-banner{% if not online_event.has_started %} soon{% endif %}" id="onlineEventBanner" role="status" aria-live="polite" data-online-start="{{ online_event.start_iso }}" data-online-show="{{ online_event.show_iso }}" data-online-end="{{ online_event.end_iso }}"{% if not online_event.is_active %} hidden{% endif %}><div class="wrap"><span class="live-dot" aria-hidden="true"></span><b data-online-label>{% if online_event.has_started %}JOIN ONLINE NOW{% else %}UPCOMING ONLINE{% endif %}</b><span class="lt">{{ online_event.title }} · {{ online_event.start_at|date:"D j M, g:i A" }}</span><a class="btn btn-p btn-s" href="{{ online_event.online_url }}" target="_blank" rel="noopener noreferrer">Join online</a></div></div>{% endif %}
@@ -14,15 +14,78 @@
 <header class="hdr"><div class="wrap"><a class="logo" href="{% url 'core:home' %}" aria-label="KP Global home"><img src="{% static 'site/logo.png' %}" alt="">King's Portal</a>
 <nav class="nav" aria-label="Main"><a href="{% url 'core:about' %}"{% if nav == "about" %} aria-current="page"{% endif %}>About</a><a href="{% url 'sermons:list' %}"{% if nav == "sermons" %} aria-current="page"{% endif %}>Sermons</a><a href="{% url 'core:events' %}"{% if nav == "events" %} aria-current="page"{% endif %}>Events</a><a href="{% url 'core:ministries' %}"{% if nav == "ministries" %} aria-current="page"{% endif %}>Ministries</a><a href="{% url 'core:gallery' %}"{% if nav == "gallery" %} aria-current="page"{% endif %}>Gallery</a><a href="{% url 'core:locations' %}"{% if nav == "locations" %} aria-current="page"{% endif %}>Locations</a><a href="{% url 'core:contact' %}"{% if nav == "contact" %} aria-current="page"{% endif %}>Contact</a></nav>
 <div class="act">{% if user.is_authenticated %}<a class="btn btn-o btn-s" href="{% url 'church:home' %}">My portal</a>{% else %}<a class="btn btn-o btn-s" href="{% url 'accounts:login' %}">Sign in</a>{% endif %}<a class="btn btn-o btn-s" href="{% url 'core:give' %}">Give</a><a class="btn btn-p btn-s" href="{% url 'core:new_here' %}">Plan a visit</a><button class="ibtn" id="theme" type="button"></button><button class="ibtn burger" id="burger" type="button" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"></button></div></div></header>
-<div class="drawer" id="drawer"><a href="{% url 'core:about' %}"{% if nav == "about" %} aria-current="page"{% endif %}>About</a><a href="{% url 'sermons:list' %}"{% if nav == "sermons" %} aria-current="page"{% endif %}>Sermons</a><a href="{% url 'core:events' %}"{% if nav == "events" %} aria-current="page"{% endif %}>Events</a><a href="{% url 'core:ministries' %}"{% if nav == "ministries" %} aria-current="page"{% endif %}>Ministries</a><a href="{% url 'core:gallery' %}"{% if nav == "gallery" %} aria-current="page"{% endif %}>Gallery</a><a href="{% url 'core:locations' %}"{% if nav == "locations" %} aria-current="page"{% endif %}>Locations</a><a href="{% url 'core:contact' %}"{% if nav == "contact" %} aria-current="page"{% endif %}>Contact</a><a href="{% url 'core:give' %}">Give</a>{% if user.is_authenticated %}<a href="{% url 'church:home' %}">My portal</a>{% else %}<a href="{% url 'accounts:login' %}">Sign in</a>{% endif %}<a class="btn btn-p btn-w" href="{% url 'core:new_here' %}">Plan a visit</a></div><main id="main">{% if messages %}<div class="wrap" style="padding-top:18px">{% for m in messages %}<div class="flash {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}</div>{% endif %}{% block content %}{% endblock %}</main><footer class="ftr dk"><div class="wrap"><div class="fgrid">
-<div><a class="logo" href="{% url 'core:home' %}"><img src="{% static 'site/logo.png' %}\" alt="">King's Portal</a><p>A church for people who want to know God and make Him known. Come as you are.</p>
+<div class="drawer" id="drawer"><a href="{% url 'core:about' %}"{% if nav == "about" %} aria-current="page"{% endif %}>About</a><a href="{% url 'sermons:list' %}"{% if nav == "sermons" %} aria-current="page"{% endif %}>Sermons</a><a href="{% url 'core:events' %}"{% if nav == "events" %} aria-current="page"{% endif %}>Events</a><a href="{% url 'core:ministries' %}"{% if nav == "ministries" %} aria-current="page"{% endif %}>Ministries</a><a href="{% url 'core:gallery' %}"{% if nav == "gallery" %} aria-current="page"{% endif %}>Gallery</a><a href="{% url 'core:locations' %}"{% if nav == "locations" %} aria-current="page"{% endif %}>Locations</a><a href="{% url 'core:contact' %}"{% if nav == "contact" %} aria-current="page"{% endif %}>Contact</a><a href="{% url 'core:give' %}">Give</a>{% if user.is_authenticated %}<a href="{% url 'church:home' %}">My portal</a>{% else %}<a href="{% url 'accounts:login' %}">Sign in</a>{% endif %}<a class="btn btn-p btn-w" href="{% url 'core:new_here' %}">Plan a visit</a></div><main id="main">{% if messages %}<div class="wrap" id="siteMessages" style="padding-top:18px">{% for m in messages %}<div class="flash {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}</div>{% endif %}{% block content %}{% endblock %}</main><footer class="ftr dk"><div class="wrap"><div class="fgrid">
+<div class="fcol-wide"><a class="logo" href="{% url 'core:home' %}"><img src="{% static 'site/logo.png' %}" alt="">King's Portal</a><p>A church for people who want to know God and make Him known. Come as you are.</p>
 <form class="news" id="newsletterForm" method="post" action="{% url 'core:subscribe' %}" aria-label="Newsletter">{% csrf_token %}<input type="email" name="email" required placeholder="Your email" aria-label="Email address"><button class="btn btn-p btn-s" type="submit">Subscribe</button></form>
 <p class="news-status" id="newsletterStatus" role="status" aria-live="polite">{% if request.GET.newsletter == "subscribed" %}Thanks — you’re on the list.{% elif request.GET.newsletter == "already-subscribed" %}You’re already subscribed with this email.{% elif request.GET.newsletter == "invalid" %}Please enter a valid email address.{% endif %}</p></div>
 <div><h4>Explore</h4><ul><li><a href="{% url 'core:about' %}">About us</a></li><li><a href="{% url 'sermons:list' %}">Sermons</a></li><li><a href="{% url 'core:events' %}">Events</a></li><li><a href="{% url 'core:ministries' %}">Ministries</a></li><li><a href="{% url 'core:gallery' %}">Gallery</a></li><li><a href="{% url 'core:evangelism' %}">Evangelism</a></li><li><a href="{% url 'core:shuttle' %}">Shuttle</a></li></ul></div>
 <div><h4>Connect</h4><ul><li><a href="{% url 'core:new_here' %}">I’m new here</a></li><li><a href="{% url 'core:prayer' %}">Prayer request</a></li><li><a href="{% url 'core:praise' %}">Praise reports</a></li><li><a href="{% url 'core:devotionals' %}">Devotionals</a></li><li><a href="{% url 'core:give' %}">Give</a></li><li><a href="{% url 'church:apply' %}">Apply to serve</a></li></ul></div>
-<div><h4>Visit</h4><ul><li>Holme Village Hall, Holme, Peterborough, PE7 3PA</li><li><a href="{% url 'core:locations' %}">All locations</a></li></ul></div>
-<div><h4>Follow</h4><ul><li><a href="https://www.instagram.com/kingsportal.global/" target="_blank" rel="noopener noreferrer">Instagram</a></li><li><a href="https://www.youtube.com/@kingsportal.global" target="_blank" rel="noopener noreferrer">YouTube</a></li><li><a href="https://open.spotify.com/show/23jf3uGbTVxbhuBUbfiR9f" target="_blank" rel="noopener noreferrer">Spotify</a></li><li><a href="https://www.facebook.com/kingsportal.global/" target="_blank" rel="noopener noreferrer">Facebook</a></li></ul></div></div>
+<div class="fcol-wide"><h4>Visit</h4><ul><li>Holme Village Hall, Holme, Peterborough, PE7 3PA</li><li><a href="{% url 'core:locations' %}">All locations</a></li></ul></div>
+<div class="fcol-wide fcol-row"><h4>Follow</h4><ul><li><a href="https://www.instagram.com/kingsportal.global/" target="_blank" rel="noopener noreferrer">Instagram</a></li><li><a href="https://www.youtube.com/@kingsportal.global" target="_blank" rel="noopener noreferrer">YouTube</a></li><li><a href="https://open.spotify.com/show/23jf3uGbTVxbhuBUbfiR9f" target="_blank" rel="noopener noreferrer">Spotify</a></li><li><a href="https://www.facebook.com/kingsportal.global/" target="_blank" rel="noopener noreferrer">Facebook</a></li></ul></div></div>
 <div class="fbot"><span>© <span data-year>2026</span> KP Global. All rights reserved.<br>King's Portal Ltd. Registered charity in England and Wales, no. 1198594.</span><span><a href="{% url 'core:contact' %}">Contact</a> &nbsp;·&nbsp; {% if user.is_authenticated %}<a href="{% url 'church:home' %}">My portal</a>{% else %}<a href="{% url 'accounts:login' %}">Sign in</a>{% endif %}</span></div></div></footer><script src="{% static 'site/site.js' %}?v=gallery-campus-20261203b"></script>{% block extra_js %}{% endblock %}
+<script>
+/* Confirmation pop-up: lifts the page's messages into a centred card. It stays until OK, Escape or a tap outside. */
+(function () {
+    var wrap = document.getElementById('siteMessages');
+    if (!wrap) return;
+    var items = wrap.querySelectorAll('.flash');
+    if (!items.length) return;
+    var isError = false;
+    var pop = document.createElement('div');
+    pop.className = 'pop';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-modal', 'true');
+    pop.setAttribute('aria-labelledby', 'popMsg');
+    var card = document.createElement('div');
+    card.className = 'pop__card';
+    var icon = document.createElement('div');
+    icon.className = 'pop__icon';
+    icon.setAttribute('aria-hidden', 'true');
+    card.appendChild(icon);
+    var box = document.createElement('div');
+    box.id = 'popMsg';
+    for (var i = 0; i < items.length; i++) {
+        if (/\b(error|warning)\b/.test(items[i].className)) isError = true;
+        var p = document.createElement('p');
+        p.className = 'pop__msg';
+        p.textContent = items[i].textContent;
+        box.appendChild(p);
+    }
+    card.appendChild(box);
+    icon.textContent = isError ? '!' : '\u2713';
+    if (isError) pop.className += ' pop--error';
+    var ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'btn btn-p pop__ok';
+    ok.textContent = 'OK';
+    card.appendChild(ok);
+    pop.appendChild(card);
+    var last = document.activeElement;
+    var root = document.documentElement;
+    function close() {
+        if (!pop.parentNode) return;
+        document.removeEventListener('keydown', onKey);
+        pop.parentNode.removeChild(pop);
+        root.classList.remove('pop-open');
+        if (last && last.focus) last.focus();
+    }
+    function onKey(e) {
+        if (e.key === 'Escape') close();
+        if (e.key === 'Tab') { e.preventDefault(); ok.focus(); }
+    }
+    ok.addEventListener('click', close);
+    pop.addEventListener('click', function (e) { if (e.target === pop) close(); });
+    document.addEventListener('keydown', onKey);
+    wrap.style.display = 'none';
+    document.body.appendChild(pop);
+    root.classList.add('pop-open');
+    function focusOk() { if (pop.parentNode) ok.focus({ preventScroll: true }); }
+    focusOk();
+    // Pages that jump to a #section on load take the focus back, so set it again.
+    window.addEventListener('load', function () { setTimeout(focusOk, 50); });
+})();
+</script>
+
 
 <script>
 (function () {
