@@ -1,7 +1,22 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en" style="--display: '{{ font_settings.font_family|default:'Bricolage Grotesque' }}', Georgia, serif; --body: '{{ font_settings.font_family|default:'Instrument Sans' }}', system-ui, sans-serif"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Kings Portal Global ·Centre for Exploits{% endblock %}</title><meta name="description" content="{% block description %} We are a diverse and multiracial church with a mission to add significant value to lives! {% endblock %}">
+<title>{% block title %}Kings Portal Global | Centre for Exploits{% endblock %}</title>
+<meta name="description" content="{% block description %}We are a diverse and multiracial church with a mission to add significant value to lives!{% endblock %}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+<meta property="og:title" content="Kings Portal Global | Centre for Exploits">
+<meta property="og:description" content="We are a diverse and multiracial church with a mission to add significant value to lives!">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+<meta property="og:site_name" content="Kings Portal Global">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'site/logo.png' %}">
+<meta property="og:image:alt" content="Kings Portal Global logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kings Portal Global | Centre for Exploits">
+<meta name="twitter:description" content="We are a diverse and multiracial church with a mission to add significant value to lives!">
+<meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'site/logo.png' %}">
 <link rel="icon" href="{% static 'site/favicon.png' %}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="{{ font_settings.google_font_url|default:'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap' }}" rel="stylesheet"><link rel="stylesheet" href="{% static 'site/site.css' %}?v=cookie-consent-analytics-20261206">
