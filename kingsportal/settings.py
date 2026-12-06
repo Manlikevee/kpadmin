@@ -115,6 +115,20 @@ WSGI_APPLICATION = "kingsportal.wsgi.application"
 # --- Database -------------------------------------------------------------
 if env_bool("USE_SQLITE", False):
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
+elif os.environ.get("DB_ENGINE", "postgresql").strip().lower() in {"mysql", "mariadb"}:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.mysql",
+            "NAME": os.environ.get("DB_NAME", "kingsportal"),
+            "USER": os.environ.get("DB_USER", "kingsportal"),
+            "PASSWORD": os.environ.get("DB_PASSWORD", ""),
+            "HOST": os.environ.get("DB_HOST", "localhost"),
+            "PORT": os.environ.get("DB_PORT", "3306"),
+            "CONN_MAX_AGE": 0,
+            "CONN_HEALTH_CHECKS": True,
+            "OPTIONS": {"charset": "utf8mb4"},
+        }
+    }
 else:
     DATABASES = {
         "default": {
