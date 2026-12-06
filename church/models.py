@@ -142,7 +142,7 @@ class Member(TimeStamped):
     @property
     def role_label(self):
         if self.user_id:
-            return self.user.get_role_display()
+            return self.user.get_role_display().replace("Branch", "Campus")
         return "Member"
 
     @property
@@ -321,7 +321,7 @@ class Rota(TimeStamped):
             if overlaps.exists():
                 errors["service_at"] = "This service already has a rota covering part of that period."
         if self.event_id and self.branch_id and self.event.branch_id and self.event.branch_id != self.branch_id:
-            errors["branch"] = "The selected service belongs to a different branch."
+            errors["branch"] = "The selected service belongs to a different campus."
         if errors:
             raise ValidationError(errors)
 

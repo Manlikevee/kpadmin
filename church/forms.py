@@ -1,3 +1,4 @@
+import re
 from django import forms
 from django.contrib.auth import get_user_model
 from django.db.models import Q
@@ -46,7 +47,7 @@ class ScopedForm(forms.ModelForm):
             field = self.fields["branch"]
             field.queryset = branches_for(user)
             if user.is_super_admin:
-                field.empty_label = "All branches"
+                field.empty_label = "All campuses"
                 field.required = False
             else:
                 field.empty_label = None
@@ -65,7 +66,7 @@ class BranchForm(ScopedForm):
     side_fields = ("is_active",)
 
     admins = forms.ModelMultipleChoiceField(
-        queryset=User.objects.none(), required=False, label="Branch administrator(s)",
+        queryset=User.objects.none(), required=False, label="Campus administrator(s)",
         widget=forms.SelectMultiple(attrs={"size": 4}),
         help_text="Hold Ctrl/Cmd to select more than one.")
 
@@ -168,7 +169,7 @@ class RotaForm(forms.ModelForm):
             anchor = timezone.localtime(event.start_at)
             schedule = (f"{event.get_repeat_display()} · {anchor:%a %H:%M}" if event.repeat != Event.Repeat.NONE
                         else anchor.strftime("%d %b %Y %H:%M"))
-            return f"{schedule} · {event.title} · {event.branch or 'All branches'}"
+            return f"{schedule} · {event.title} · {event.branch or 'All campuses'}"
         self.fields["event"].label_from_instance = event_label
         self.fields["event"].help_text = "Recurring daily, weekly and monthly service events remain selectable even when their first date has passed."
         self.fields["service_at"].label = "Rota period starts"
@@ -199,7 +200,7 @@ class RotaPositionForm(forms.ModelForm):
         self.fields["name"].label = "Task or position"
         self.fields["name"].help_text = "Describe the specific duty, such as Instrumentalists, Projection, Prayer or Greeters."
         self.fields["workers"].label = "Workers for this task"
-        self.fields["workers"].help_text = "Choose one or more active workers from this branch. The selected names appear below."
+        self.fields["workers"].help_text = "Choose one or more active workers from this campus. The selected names appear below."
         self.fields["sort_order"].label = "Display order"
         self.fields["sort_order"].help_text = "Optional ordering number; lower numbers appear first."
 
@@ -281,7 +282,7 @@ class WorkerAssignmentForm(forms.ModelForm):
         data = super().clean()
         branch, ministry = data.get("branch"), data.get("ministry")
         if branch and ministry and ministry.branch_id not in (None, branch.pk):
-            self.add_error("ministry", "That ministry belongs to a different branch.")
+            self.add_error("ministry", "That ministry belongs to a different campus.")
         return data
 
     def save(self, commit=True):
@@ -302,7 +303,7 @@ class WorkerApplicationForm(forms.ModelForm):
         model = WorkerApplication
         fields = ("branch", "ministry", "experience", "availability")
         widgets = {"experience": forms.Textarea(attrs={"rows": 4})}
-        labels = {"branch": "Preferred branch", "ministry": "Ministry or department",
+        labels = {"branch": "Preferred campus", "ministry": "Ministry or department",
                   "experience": "Skills, experience and why you'd like to serve"}
 
     def __init__(self, *args, **kwargs):
@@ -331,7 +332,7 @@ class NotificationForm(forms.ModelForm):
         self.fields["branch"].queryset = branches_for(user)
         self.fields["branch"].required = False
         self.fields["send_at"].required = False
-        choices = [(v, l) for v, l in Notification.Audience.choices if v != "user"]
+        choices = [(v, "A campus" if v == "branch" else l) for v, l in Notification.Audience.choices if v != "user"]
         if not user.is_super_admin:
             choices = [(v, l) for v, l in choices if v != "all"]
         self.fields["audience"].choices = choices
@@ -340,9 +341,9 @@ class NotificationForm(forms.ModelForm):
         data = super().clean()
         audience, branch = data.get("audience"), data.get("branch")
         if audience == "branch" and not branch:
-            self.add_error("branch", "Choose which branch should receive this.")
+            self.add_error("branch", "Choose which campus should receive this.")
         if not self.user.is_super_admin and not branch:
-            self.add_error("branch", "Choose one of your branches.")
+            self.add_error("branch", "Choose one of your campuses.")
         if not data.get("send_at"):
             data["send_at"] = timezone.now()
         return data
@@ -470,3 +471,18 @@ class NewsletterComposeForm(forms.Form):
         if bool(cleaned.get("button_text")) != bool(cleaned.get("button_url")):
             self.add_error("button_url", "Enter a link when you add button text, or leave both fields blank.")
         return cleaned
+
+
+def _use_campus_wording(namespace):
+    """The church says "campus", not "branch": relabel form fields whose wording comes from the model."""
+    words = {"Branches": "Campuses", "branches": "campuses", "Branch": "Campus", "branch": "campus"}
+    swap = lambda text: re.sub(r"\b(Branches|branches|Branch|branch)\b", lambda m: words[m.group(1)], str(text)) if text else text
+    for form in list(namespace.values()):
+        if isinstance(form, type) and issubclass(form, forms.BaseForm):
+            for name, field in getattr(form, "base_fields", {}).items():
+                field.label, field.help_text = swap(field.label), swap(field.help_text)
+                if name == "branch" and not field.label:
+                    field.label = "Campus"
+
+
+_use_campus_wording(globals())

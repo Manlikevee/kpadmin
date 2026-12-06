@@ -405,7 +405,7 @@ Hidden when the gallery is empty, or when a "gallery" section row exists and is 
     <div class="wrap split">
         <div>
             <h2>{{ website_sections.home_locations.content.title|default:"Find a KP Global near you" }}</h2>
-            <p class="lead" style="margin:16px 0 28px">{{ branch_total }} branch{{ branch_total|pluralize:",es" }} to welcome you. {{ website_sections.home_locations.content.body|default:"Find service times and directions for the one closest to you." }}</p>
+            <p class="lead" style="margin:16px 0 28px">{{ branch_total }} campus{{ branch_total|pluralize:",es" }} to welcome you. {{ website_sections.home_locations.content.body|default:"Find service times and directions for the one closest to you." }}</p>
             <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-p"
                     href="{% url 'core:locations' %}">{{ website_sections.home_locations.content.location_link|default:"Find a location" }} <svg class="i" viewBox="0 0 24 24"
                         aria-hidden="true">

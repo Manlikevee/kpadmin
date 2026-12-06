@@ -39,10 +39,10 @@ def resolve_gallery_branch(name):
         return matches[0]
     if matches:
         raise ValidationError({"branch": [
-            f"More than one branch matches '{name}'. Use a more specific branch name.",
+            f"More than one campus matches '{name}'. Use a more specific campus name.",
             *[branch.name for branch in matches],
         ]})
-    raise ValidationError({"branch": [f"No church branch matching '{name}' was found."]})
+    raise ValidationError({"branch": [f"No church campus matching '{name}' was found."]})
 
 
 def save_gallery_image(upload, *, title, category, branch=None):

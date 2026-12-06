@@ -1,3 +1,4 @@
+import re
 from django import forms
 
 from church.models import ContactMessage, PrayerRequest, PraiseReport
@@ -169,3 +170,17 @@ class PublicPraiseForm(forms.ModelForm):
         model = PraiseReport
         fields = ("name", "category", "story", "branch")
 
+
+def _use_campus_wording(namespace):
+    """The church says "campus", not "branch": relabel form fields whose wording comes from the model."""
+    words = {"Branches": "Campuses", "branches": "campuses", "Branch": "Campus", "branch": "campus"}
+    swap = lambda text: re.sub(r"\b(Branches|branches|Branch|branch)\b", lambda m: words[m.group(1)], str(text)) if text else text
+    for form in list(namespace.values()):
+        if isinstance(form, type) and issubclass(form, forms.BaseForm):
+            for name, field in getattr(form, "base_fields", {}).items():
+                field.label, field.help_text = swap(field.label), swap(field.help_text)
+                if name == "branch" and not field.label:
+                    field.label = "Campus"
+
+
+_use_campus_wording(globals())

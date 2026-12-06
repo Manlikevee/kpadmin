@@ -30,8 +30,8 @@
 
 
             <form method="get" style="margin-inline-start:auto">
-                <select name="branch" onchange="this.form.submit()" aria-label="Filter by branch">
-                    <option value="">All branches</option>
+                <select name="branch" onchange="this.form.submit()" aria-label="Filter by campus">
+                    <option value="">All campuses</option>
                     {% for b in branches %}
                         <option value="{{ b.pk }}" {% if branch_filter == b.pk|stringformat:"s" %}selected{% endif %}>
                             {{ b.name }}

@@ -306,7 +306,7 @@ class BranchSave(SuperAdminRequiredMixin, View):
         form = forms.BranchForm(request.POST, instance=branch, user=request.user)
         if form.is_valid():
             form.save()  # also saves the admins (many-to-many)
-            messages.success(request, "Branch saved.")
+            messages.success(request, "Campus saved.")
             return redirect("church:branches")
         return render(request, self.template_name, {
             "form": form, "object": branch, "page_id": "branches", "list_url": "church:branches",
@@ -586,7 +586,7 @@ class RotaFormView(SuperAdminRequiredMixin, View):
             rota = form.save(commit=False)
             event, branch = form.cleaned_data["event"], form.cleaned_data["branch"]
             if event.branch_id and event.branch_id != branch.pk:
-                form.add_error("branch", "The selected service is for a different branch.")
+                form.add_error("branch", "The selected service is for a different campus.")
             else:
                 previous_workers = set(obj.positions.values_list("workers__user_id", flat=True)) if obj else set()
                 rota.created_by = rota.created_by or request.user

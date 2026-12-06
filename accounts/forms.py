@@ -12,8 +12,8 @@ class RegistrationForm(UserCreationForm):
     last_name = forms.CharField(max_length=150, label="Last name")
     email = forms.EmailField()
     phone = forms.CharField(max_length=24, required=False)
-    branch = forms.ModelChoiceField(queryset=None, required=False, empty_label="Rather not say", label="Church branch",
-                                    help_text="Choose the branch you attend, or select “Rather not say”.")
+    branch = forms.ModelChoiceField(queryset=None, required=False, empty_label="Rather not say", label="Church campus",
+                                    help_text="Choose the campus you attend, or select “Rather not say”.")
 
     class Meta:
         model = User
@@ -54,8 +54,8 @@ class UserEditForm(forms.ModelForm):
 
 
 class ProfileForm(forms.ModelForm):
-    branch = forms.ModelChoiceField(queryset=None, required=False, empty_label="Rather not say", label="Church branch",
-                                    help_text="Update the branch you are associated with, or select “Rather not say”.")
+    branch = forms.ModelChoiceField(queryset=None, required=False, empty_label="Rather not say", label="Church campus",
+                                    help_text="Update the campus you are associated with, or select “Rather not say”.")
 
     class Meta:
         model = Profile

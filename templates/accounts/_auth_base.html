@@ -9,7 +9,7 @@
 </head><body><div class="login">
 <section class="hero"><div class="brand"><img class="logo" src="{% static 'dashboard/logo.png' %}" alt=""><span>KP Global</span></div>
 <div><h2>Serve your church from one place.</h2><p>Sermons, events, devotionals and your church family, all in one portal.</p></div>
-<ul><li>Follow sermons, events and devotionals</li><li>Apply to serve as a church worker</li><li>Get updates from your branch</li></ul></section>
+<ul><li>Follow sermons, events and devotionals</li><li>Apply to serve as a church worker</li><li>Get updates from your campus</li></ul></section>
 <section class="pane"><button class="ib" id="theme" type="button"></button><div class="box">
 {% for m in messages %}<div class="flash {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
 {% block box %}{% endblock %}
