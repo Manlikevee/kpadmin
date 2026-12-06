@@ -3,7 +3,7 @@
 {% block content %}<h1 id="hi" data-name="{{ user.first_name|default:'Admin' }}">Hello!</h1><div class="sub" id="dt"></div>
 <div class="stats"><div class="card st"><div class="h"><span class="chip" data-i="members"></span>Total members</div><div class="n">{{ member_count }}</div><div class="d">+{{ new_members }} this month</div></div>
 <div class="card st"><div class="h"><span class="chip" data-i="prayer"></span>Pending prayers</div><div class="n">{{ pending_prayers }}</div><div class="d">{{ unassigned_prayers }} need assignment</div></div>
-<div class="card st"><div class="h"><span class="chip" data-i="branch"></span>Active branches</div><div class="n">{{ branch_count }}</div><div class="d">{{ pending_applications }} worker application{{ pending_applications|pluralize }} pending</div></div>
+<div class="card st"><div class="h"><span class="chip" data-i="branch"></span>Active campuses</div><div class="n">{{ branch_count }}</div><div class="d">{{ pending_applications }} worker application{{ pending_applications|pluralize }} pending</div></div>
 <div class="card st"><div class="h"><span class="chip" data-i="giving"></span>Giving this month</div><div class="n">{{ giving_month|floatformat:"0g" }}</div><div class="d">recorded gifts</div></div></div>
 <div class="grid"><div class="card"><h2>Member growth</h2><p class="s">New members over the last 7 months</p>
 <svg class="chart" viewBox="0 0 520 200" role="img" aria-label="Member growth chart"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f09826" stop-opacity=".35"/><stop offset="1" stop-color="#f09826" stop-opacity="0"/></linearGradient></defs><g stroke="var(--line)"><path d="M30 30H510M30 80H510M30 130H510M30 170H510"/></g>

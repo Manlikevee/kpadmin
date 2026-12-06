@@ -1,9 +1,9 @@
 {% extends "dashboard/base.html" %}
-{% block title %}{% if object %}Edit branch{% else %}Add branch{% endif %}{% endblock %}
-{% block crumb %}{% if object %}Edit branch{% else %}Add branch{% endif %}{% endblock %}
+{% block title %}{% if object %}Edit campus{% else %}Add campus{% endif %}{% endblock %}
+{% block crumb %}{% if object %}Edit campus{% else %}Add campus{% endif %}{% endblock %}
 {% block content %}
-<a class="back" href="{% url 'church:branches' %}"><span data-i="back"></span>Branch Management</a>
-<div class="ph"><div><h1>{% if object %}Edit branch{% else %}Add new branch{% endif %}</h1><div class="sub">{% if object %}Update the branch details below, then save your changes.{% else %}Add a branch, set its location and choose who leads it.{% endif %}</div></div></div>
+<a class="back" href="{% url 'church:branches' %}"><span data-i="back"></span>Campus Management</a>
+<div class="ph"><div><h1>{% if object %}Edit campus{% else %}Add new campus{% endif %}</h1><div class="sub">{% if object %}Update the campus details below, then save your changes.{% else %}Add a campus, set its location and choose who leads it.{% endif %}</div></div></div>
 <form class="fgrid" method="post" novalidate>{% csrf_token %}
   <div class="card"><div class="f wide">
     {% if form.non_field_errors %}<div class="flash error">{{ form.non_field_errors }}</div>{% endif %}
@@ -23,7 +23,7 @@
   </div></div>
   <div class="side-c"><div class="card"><div class="f wide">
     {% for field in form.side_bound_fields %}{% include "dashboard/_field.html" %}{% endfor %}
-    <button class="btn p big" type="submit">{% if object %}Save changes{% else %}Create branch{% endif %}</button>
+    <button class="btn p big" type="submit">{% if object %}Save changes{% else %}Create campus{% endif %}</button>
     <a class="btn big" href="{% url list_url %}" style="justify-content:center">Cancel</a>
   </div></div></div>
 </form>

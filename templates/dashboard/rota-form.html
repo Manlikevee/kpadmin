@@ -34,7 +34,7 @@
       {% endfor %}
       </div>
       <template id="empty-position">{% with f=formset.empty_form %}<article class="rota-position card" style="margin:12px 0" data-position-row>{% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}<div class="f wide">{% for field in f.visible_fields %}{% if field.name != "workers" and field.name != "DELETE" %}{% include "dashboard/_field.html" with field=field %}{% endif %}{% endfor %}{% with workers_field=f.workers %}{% include "dashboard/_field.html" with field=workers_field %}{% endwith %}<div class="rota-selected" aria-live="polite"><b>Selected workers</b><div data-selected-list class="s">No workers selected yet.</div></div><div hidden>{{ f.DELETE }}</div></div><button class="btn d" type="button" data-remove-position>Remove function</button></article>{% endwith %}</template>
-      <p class="s">Worker choices are limited to active workers assigned to the branch selected above. Use Ctrl (Windows) or Command (Mac) to select more than one.</p>
+      <p class="s">Worker choices are limited to active workers assigned to the campus selected above. Use Ctrl (Windows) or Command (Mac) to select more than one.</p>
     </section>
   </div>
   <aside class="side-c"><div class="card"><div class="f wide"><p class="s">Save when your rota is ready. Workers added to the rota will receive an in-app notification and a push notification if they have push enabled.</p><button class="btn p big" type="submit">{% if object %}Save changes{% else %}Create rota{% endif %}</button><a class="btn big" href="{% url 'church:rotas' %}" style="justify-content:center">Cancel</a></div></div></aside>

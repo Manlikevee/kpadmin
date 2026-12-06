@@ -33,13 +33,13 @@ def ensure_member(user, branch=None, phone=""):
 
 def submit_worker_application(user, branch, ministry=None, experience="", availability=""):
     if user.is_worker and WorkerAssignment.objects.filter(user=user, branch=branch, is_active=True).exists():
-        raise ApplicationError("You already serve as a worker in this branch.")
+        raise ApplicationError("You already serve as a worker at this campus.")
     if not branch.is_active:
-        raise ApplicationError("This branch is not accepting applications.")
+        raise ApplicationError("This campus is not accepting applications.")
     if ministry is not None and ministry.branch_id not in (None, branch.pk):
-        raise ApplicationError("That ministry does not belong to the chosen branch.")
+        raise ApplicationError("That ministry does not belong to the chosen campus.")
     if WorkerApplication.objects.filter(applicant=user, branch=branch, status=WorkerApplication.Status.PENDING).exists():
-        raise ApplicationError("You already have a pending application for this branch.")
+        raise ApplicationError("You already have a pending application for this campus.")
     return WorkerApplication.objects.create(
         applicant=user, branch=branch, ministry=ministry, experience=experience, availability=availability
     )
@@ -56,7 +56,7 @@ def approve_application(application, reviewer, note=""):
     """Approve and create/update the worker assignment without duplicating records."""
     application = WorkerApplication.objects.select_for_update().get(pk=application.pk)
     if not can_manage_branch(reviewer, application.branch_id):
-        raise PermissionError("You cannot review applications for this branch.")
+        raise PermissionError("You cannot review applications for this campus.")
     if application.status != WorkerApplication.Status.PENDING:
         raise ApplicationError("This application has already been reviewed.")
 
@@ -88,7 +88,7 @@ def approve_application(application, reviewer, note=""):
 def reject_application(application, reviewer, note=""):
     application = WorkerApplication.objects.select_for_update().get(pk=application.pk)
     if not can_manage_branch(reviewer, application.branch_id):
-        raise PermissionError("You cannot review applications for this branch.")
+        raise PermissionError("You cannot review applications for this campus.")
     if application.status != WorkerApplication.Status.PENDING:
         raise ApplicationError("This application has already been reviewed.")
     application.status = WorkerApplication.Status.REJECTED

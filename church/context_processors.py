@@ -59,7 +59,7 @@ def dashboard_nav(request):
             (
                 "Church management",
                 [
-                    ("church:branches", "Branches", "branch", None, "branches"),
+                    ("church:branches", "Campuses", "branch", None, "branches"),
                     ("church:members", "Members", "members", None, "members"),
                     ("church:workers", "Workers", "worker", None, "workers"),
                     (
@@ -215,7 +215,7 @@ def dashboard_nav(request):
                 ],
             ),
             (
-                "My branch",
+                "My campus",
                 [
                     ("church:members", "Members", "members", None, "members"),
                     ("church:workers", "Workers", "worker", None, "workers"),
@@ -265,7 +265,7 @@ def dashboard_nav(request):
             ),
         ]
 
-        sub, label = "Branch Admin Portal", "Branch admin"
+        sub, label = "Campus Admin Portal", "Campus admin"
 
     elif user.is_worker:
         role = "worker"

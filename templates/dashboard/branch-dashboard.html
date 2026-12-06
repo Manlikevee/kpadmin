@@ -1,9 +1,9 @@
 {% extends "dashboard/base.html" %}
-{% block title %}Branch dashboard{% endblock %}{% block crumb %}Branch dashboard{% endblock %}
-{% block content %}{% if not branch %}<div class="card"><div class="empty"><b>No branch assigned yet</b>Ask a super admin to assign you to a branch.</div></div>{% else %}
+{% block title %}Campus dashboard{% endblock %}{% block crumb %}Campus dashboard{% endblock %}
+{% block content %}{% if not branch %}<div class="card"><div class="empty"><b>No campus assigned yet</b>Ask a super admin to assign you to a campus.</div></div>{% else %}
 <div class="welcome" id="top"><div><div class="pill"><span data-i="pin"></span>{{ branch.name }}{% if branch.city %} · {{ branch.city }}{% endif %}</div><h1>Welcome back, {{ user.first_name|default:user.display_name }}</h1>
-<p>You are managing <b>{{ managed.count }} branch{{ managed.count|pluralize:",es" }}</b>. Here is what needs your attention this week.</p>
-{% if managed.count > 1 %}<form method="get" style="margin-top:8px"><select class="fs" name="branch" onchange="this.form.submit()" aria-label="Switch branch">{% for b in managed %}<option value="{{ b.pk }}"{% if b.pk == branch.pk %} selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></form>{% endif %}</div>
+<p>You are managing <b>{{ managed.count }} campus{{ managed.count|pluralize:",es" }}</b>. Here is what needs your attention this week.</p>
+{% if managed.count > 1 %}<form method="get" style="margin-top:8px"><select class="fs" name="branch" onchange="this.form.submit()" aria-label="Switch campus">{% for b in managed %}<option value="{{ b.pk }}"{% if b.pk == branch.pk %} selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></form>{% endif %}</div>
 <div class="acts"><a class="btn p" href="{% url 'church:announcement_create' %}"><span data-i="plus"></span>Post announcement</a><a class="btn" href="{% url 'church:event_create' %}">Add event</a></div></div>
 <div class="stats">
 <div class="card st"><div class="h"><span class="chip" data-i="members"></span>Total members</div><div class="n">{{ member_count }}</div><div class="d">+{{ new_members }} this month</div></div>
