@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0a08">
+  <title>{% block title %}Something went wrong{% endblock %} · King's Portal Global</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b0a08; --panel:#15130f; --ink:#f6f2eb; --muted:#aaa39a; --line:#302b24; --amber:#f49a22; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:radial-gradient(ellipse at 50% 0%,#2a1b0c 0,transparent 45%),var(--bg); color:var(--ink); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .page { width:min(100%,620px); text-align:center }
+    .brand { display:inline-flex; align-items:center; gap:11px; margin-bottom:34px; color:var(--ink); text-decoration:none; font-size:18px; font-weight:750; letter-spacing:-.04em }
+    .brand-mark { display:grid; place-items:center; width:40px; height:40px; border:1px solid #74603e; border-radius:50%; color:var(--amber); font-size:18px }
+    .card { padding:clamp(28px,7vw,56px); border:1px solid var(--line); border-radius:24px; background:linear-gradient(145deg,rgba(255,255,255,.025),transparent 60%),var(--panel); box-shadow:0 24px 90px rgba(0,0,0,.28) }
+    .code { margin:0 0 10px; color:var(--amber); font-size:13px; font-weight:750; letter-spacing:.18em }
+    h1 { margin:0; font-family:Georgia,"Times New Roman",serif; font-size:clamp(34px,7vw,54px); font-weight:400; letter-spacing:-.04em; line-height:1.08 }
+    .message { max-width:43ch; margin:18px auto 0; color:var(--muted); font-size:16px; line-height:1.7 }
+    .actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:30px }
+    .button { display:inline-flex; min-height:46px; align-items:center; justify-content:center; padding:0 20px; border:1px solid var(--line); border-radius:999px; color:var(--ink); font-size:14px; font-weight:650; text-decoration:none; transition:transform .15s ease,border-color .15s ease }
+    .button:hover { transform:translateY(-1px); border-color:var(--amber) }
+    .button-primary { border-color:var(--amber); background:var(--amber); color:#17110a }
+    .foot { margin:22px 0 0; color:#777168; font-size:12px }
+    @media (prefers-color-scheme:light) {
+      :root { color-scheme:light; --bg:#f7f5f1; --panel:#fff; --ink:#171512; --muted:#66615a; --line:#e5e0d8; --amber:#dd7d08 }
+      body { background:radial-gradient(ellipse at 50% 0%,#f5e5cf 0,transparent 47%),var(--bg) }
+      .card { box-shadow:0 24px 90px rgba(53,39,20,.08) }
+      .foot { color:#817a70 }
+    }
+    @media (max-width:420px) { body { padding:16px } .brand { margin-bottom:22px } .card { border-radius:18px } .actions { flex-direction:column } .button { width:100% } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <a class="brand" href="/" aria-label="King's Portal Global home"><span class="brand-mark" aria-hidden="true">✦</span><span>King's Portal Global</span></a>
+    <section class="card" aria-labelledby="error-title">
+      <p class="code">{% block code %}ERROR{% endblock %}</p>
+      <h1 id="error-title">{% block heading %}Something went wrong{% endblock %}</h1>
+      <p class="message">{% block message %}Please try again in a moment.{% endblock %}</p>
+      <nav class="actions" aria-label="Helpful links">
+        <a class="button button-primary" href="/">Back to home</a>
+        <a class="button" href="/events/">View events</a>
+        <a class="button" href="/contact/">Contact us</a>
+      </nav>
+    </section>
+    <p class="foot">King's Portal Ltd. · Registered charity in England and Wales, no. 1198594.</p>
+  </main>
+</body>
+</html>
