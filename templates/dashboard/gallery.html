@@ -73,7 +73,6 @@
     var selected = [];
     var previewUrls = [];
     var busy = false;
-    var prepared = false;
 
     function setInputFiles(files) {
         var transfer = new DataTransfer();
@@ -89,9 +88,11 @@
             var card = document.createElement('div');
             card.className = 'card gallery-preview-card';
             var image = document.createElement('img');
+            image.alt = file.name;
+            image.loading = 'lazy';
+            image.decoding = 'async';
             image.src = URL.createObjectURL(file);
             previewUrls.push(image.src);
-            image.alt = file.name;
             var copy = document.createElement('div');
             copy.className = 'gallery-preview-copy';
             image.addEventListener('error', function () {
@@ -127,7 +128,6 @@
             setInputFiles(selected);
             status.textContent = 'The upload limit is 30 photos at a time. The first 30 are selected.';
         }
-        prepared = false;
         renderPreviews();
     });
 
@@ -168,28 +168,93 @@
         return Math.max(1, Math.round(bytes / 1024)) + ' KB';
     }
 
+    function makeBatches(files) {
+        var batches = [], current = [], bytes = 0;
+        files.forEach(function (file) {
+            if (current.length && (current.length >= 4 || bytes + file.size > 18 * 1024 * 1024)) {
+                batches.push(current);
+                current = [];
+                bytes = 0;
+            }
+            current.push(file);
+            bytes += file.size;
+        });
+        if (current.length) batches.push(current);
+        return batches;
+    }
+
+    async function uploadBatch(files) {
+        var data = new FormData();
+        data.append('csrfmiddlewaretoken', form.querySelector('[name=csrfmiddlewaretoken]').value);
+        data.append('category', form.querySelector('[name=category]').value);
+        data.append('branch', form.querySelector('[name=branch]').value);
+        files.forEach(function (file) { data.append('images', file, file.name); });
+        var response = await fetch(form.action, {
+            method: 'POST', body: data, credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+        });
+        var payload;
+        try { payload = await response.json(); }
+        catch (_) {
+            if (response.status === 413) throw new Error('The server rejected this upload size. Try selecting fewer or smaller photos.');
+            throw new Error('The server returned an unexpected response (HTTP ' + response.status + '). Refresh the page and try again.');
+        }
+        if (!response.ok) throw new Error(payload.error || 'The upload failed (HTTP ' + response.status + ').');
+        return payload;
+    }
+
     form.addEventListener('submit', async function (event) {
-        if (prepared) return;
         event.preventDefault();
         if (busy) return;
         if (!selected.length) { status.textContent = 'Choose at least one photo.'; return; }
         busy = true;
         button.disabled = true;
         form.setAttribute('aria-busy', 'true');
-        status.textContent = 'Optimising photos before upload…';
-        var before = selected.reduce(function (sum, file) { return sum + file.size; }, 0);
+        var originals = selected.slice();
+        var before = originals.reduce(function (sum, file) { return sum + file.size; }, 0);
+        var compressed = [];
+        var compressionComplete = false;
+        var uploaded = 0;
         try {
-            var compressed = await Promise.all(selected.map(compressImage));
+            for (var i = 0; i < originals.length; i++) {
+                status.textContent = 'Optimising photo ' + (i + 1) + ' of ' + originals.length + '…';
+                compressed.push(await compressImage(originals[i]));
+            }
             var after = compressed.reduce(function (sum, file) { return sum + file.size; }, 0);
+            if (compressed.some(function (file) { return file.size > 20 * 1024 * 1024; })) {
+                throw new Error('Each photo must be 20 MB or smaller after compression. Remove the oversized photo and try again.');
+            }
+            if (after > 80 * 1024 * 1024) {
+                throw new Error('The selected photos are over the 80 MB total limit after compression. Choose fewer photos.');
+            }
+            compressionComplete = true;
             selected = compressed;
             setInputFiles(compressed);
-            prepared = true;
+            renderPreviews();
+            var batches = makeBatches(compressed);
+            for (var batchIndex = 0; batchIndex < batches.length; batchIndex++) {
+                status.textContent = 'Uploading batch ' + (batchIndex + 1) + ' of ' + batches.length + ' (' + batches[batchIndex].length + ' photos)…';
+                var result = await uploadBatch(batches[batchIndex]);
+                uploaded += result.uploaded || 0;
+            }
             var saved = before - after;
-            var detail = saved > 1024 ? ' · ' + formatBytes(before) + ' → ' + formatBytes(after) : '';
-            status.textContent = 'Uploading ' + compressed.length + ' photo' + (compressed.length === 1 ? '' : 's') + detail + '…';
-            form.requestSubmit();
+            var detail = saved > 1024 ? ' (' + formatBytes(before) + ' → ' + formatBytes(after) + ')' : '';
+            status.textContent = 'Uploaded ' + uploaded + ' photo' + (uploaded === 1 ? '' : 's') + detail + '. Refreshing…';
+            window.location.reload();
         } catch (error) {
-            status.textContent = error.message || 'Photo compression failed. Please choose the images again.';
+            var remaining = compressionComplete ? compressed : originals;
+            selected = remaining;
+            setInputFiles(remaining);
+            renderPreviews();
+            status.textContent = error.message || 'Upload failed. Check your connection and try again.';
+            if (compressionComplete && uploaded > 0) {
+                /* Avoid duplicate uploads when retrying after a partial success. */
+                selected = remaining.slice(uploaded);
+                setInputFiles(selected);
+                renderPreviews();
+                status.textContent = 'Uploaded ' + uploaded + ' photo' + (uploaded === 1 ? '' : 's') + '. ' + (error.message || 'Upload failed.') + ' The remaining photos are selected so you can retry.';
+            }
+        } finally {
             busy = false;
             button.disabled = false;
             form.removeAttribute('aria-busy');

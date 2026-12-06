@@ -11,7 +11,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Count, Q, Sum
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
@@ -1258,22 +1258,29 @@ class GalleryManagementView(SuperAdminRequiredMixin, View):
         })
 
     def post(self, request):
+        is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+        def upload_error(message, status=400):
+            if is_ajax:
+                return JsonResponse({"error": message}, status=status)
+            messages.error(request, message)
+            return self.get(request)
+
         form = forms.GalleryUploadForm(request.POST)
         uploads = request.FILES.getlist("images")
         if not form.is_valid():
+            if is_ajax:
+                return upload_error("Choose a valid photo category and location.")
             for errors in form.errors.values():
                 for error in errors:
                     messages.error(request, error)
             return self.get(request)
         if not uploads:
-            messages.error(request, "Choose at least one photo to upload.")
-            return self.get(request)
+            return upload_error("Choose at least one photo to upload.")
         if len(uploads) > 30:
-            messages.error(request, "Upload up to 30 photos at a time.")
-            return self.get(request)
+            return upload_error("Upload up to 30 photos at a time.")
         if sum(upload.size for upload in uploads) > 80 * 1024 * 1024:
-            messages.error(request, "The selected photos exceed the 80 MB total upload limit. Choose fewer photos.")
-            return self.get(request)
+            return upload_error("The selected photos exceed the 80 MB total upload limit. Choose fewer photos.")
 
         from django.core.exceptions import ValidationError
         from .gallery import save_gallery_image
@@ -1286,10 +1293,21 @@ class GalleryManagementView(SuperAdminRequiredMixin, View):
                     category=form.cleaned_data["category"], branch=form.cleaned_data["branch"],
                 ))
         except ValidationError as exc:
-            messages.error(request, "; ".join(exc.messages))
-            return self.get(request)
-        for item in prepared:
-            item.save()
+            return upload_error(" ".join(exc.messages))
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception("Gallery photo processing failed")
+            return upload_error("The server could not process one of these photos. Try JPG or PNG, or choose a smaller batch.", 500)
+        try:
+            for item in prepared:
+                item.save()
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception("Gallery photo save failed")
+            return upload_error("The server could not save these photos. Check that the media folder is writable and try a smaller batch.", 500)
+        if is_ajax:
+            messages.success(request, f"Uploaded {len(prepared)} photo{'s' if len(prepared) != 1 else ''}.")
+            return JsonResponse({"uploaded": len(prepared)})
         messages.success(request, f"Uploaded {len(prepared)} photo{'s' if len(prepared) != 1 else ''}.")
         return redirect("church:gallery_manage")
 
