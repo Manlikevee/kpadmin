@@ -1,6 +1,21 @@
 from django.db import models
 
 
+class SiteVisitDaily(models.Model):
+    """Consent-based aggregate public page views, with no visitor identifiers."""
+
+    day = models.DateField(unique=True)
+    page_views = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ("-day",)
+        verbose_name = "daily site page view"
+        verbose_name_plural = "daily site page views"
+
+    def __str__(self):
+        return f"{self.day}: {self.page_views} page views"
+
+
 class SiteSettings(models.Model):
     """Single-row global settings (Super Admin only)."""
 

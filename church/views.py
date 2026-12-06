@@ -28,7 +28,7 @@ from threading import Thread
 from accounts.access import branches_for, can_manage_branch, member_branch_ids, scope_to_branches
 from accounts.mixins import (RoleRequiredMixin, StaffRequiredMixin, SuperAdminRequiredMixin,
                              WorkerRequiredMixin)
-from core.models import FontSettings, SiteSettings, WebsiteSection
+from core.models import FontSettings, SiteSettings, SiteVisitDaily, WebsiteSection
 from core.forms import FontSettingsForm, SiteSettingsForm
 from push_notifications.models import DevicePushToken
 from push_notifications.services import send_push_to_user
@@ -112,6 +112,39 @@ class SuperDashboard(SuperAdminRequiredMixin, View):
         ctx["review_count"] = (ctx["pending_praise"].count() + len(ctx["pending_prayer_items"])
                                + len(ctx["pending_members"]))
         return render(request, "dashboard/dashboard.html", ctx)
+
+
+class SiteAnalyticsView(SuperAdminRequiredMixin, View):
+    """Daily aggregate public page-view totals; no visitor-level data is collected."""
+
+    def get(self, request):
+        today = timezone.localdate()
+        start = today - timedelta(days=29)
+        rows = {
+            row.day: row.page_views
+            for row in SiteVisitDaily.objects.filter(day__gte=start, day__lte=today)
+        }
+        days = [start + timedelta(days=offset) for offset in range(30)]
+        chart = [{"day": day, "views": rows.get(day, 0)} for day in days]
+        peak = max((item["views"] for item in chart), default=0)
+        for item in chart:
+            item["width"] = round(item["views"] / peak * 100) if peak else 0
+
+        week_start = today - timedelta(days=today.weekday())
+        month_start = today.replace(day=1)
+        totals = SiteVisitDaily.objects.filter(day__lte=today).aggregate(
+            today=Sum("page_views", filter=Q(day=today)),
+            week=Sum("page_views", filter=Q(day__gte=week_start, day__lte=today)),
+            month=Sum("page_views", filter=Q(day__gte=month_start, day__lte=today)),
+        )
+        return render(request, "dashboard/analytics.html", {
+            "page_id": "analytics",
+            "today_views": totals["today"] or 0,
+            "week_views": totals["week"] or 0,
+            "month_views": totals["month"] or 0,
+            "chart": chart,
+            "tracked_since": SiteVisitDaily.objects.order_by("day").values_list("day", flat=True).first(),
+        })
 
 
 class BranchDashboardView(StaffRequiredMixin, View):

@@ -8,7 +8,9 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
+from django.views.decorators.http import require_POST
 from django.views.generic import TemplateView
 
 from church.models import Branch, Devotional, Event, GalleryImage, Ministry, PraiseReport, Pastor
@@ -26,6 +28,32 @@ def public_events():
 
 def todays_devotional():
     return Devotional.objects.filter(is_published=True, date__lte=timezone.localdate()).first()
+
+
+@require_POST
+def cookie_preferences(request):
+    """Remember whether optional, first-party analytics may be counted."""
+    choice = request.POST.get("choice")
+    if choice not in {"accepted", "rejected", "reset"}:
+        return redirect("core:home")
+
+    response = redirect("core:home")
+    referer = request.META.get("HTTP_REFERER", "")
+    if url_has_allowed_host_and_scheme(referer, allowed_hosts={request.get_host()}):
+        response = redirect(referer)
+    if choice == "reset":
+        response.delete_cookie("kp_cookie_consent", path="/", samesite="Lax")
+    else:
+        response.set_cookie(
+            "kp_cookie_consent",
+            choice,
+            max_age=60 * 60 * 24 * 365,
+            secure=request.is_secure(),
+            httponly=True,
+            samesite="Lax",
+            path="/",
+        )
+    return response
 
 
 class Page(TemplateView):

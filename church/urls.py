@@ -8,6 +8,7 @@ urlpatterns = [
     path("", v.home, name="home"),
     # dashboards (one per role)
     path("dashboard/", v.SuperDashboard.as_view(), name="dashboard"),
+    path("analytics/", v.SiteAnalyticsView.as_view(), name="analytics"),
     path("branch-dashboard/", v.BranchDashboardView.as_view(), name="branch_dashboard"),
     path("branches/<int:pk>/dashboard/", v.BranchDashboardView.as_view(), name="branch_detail"),
     path("worker/", v.WorkerDashboard.as_view(), name="worker_dashboard"),

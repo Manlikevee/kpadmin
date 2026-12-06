@@ -52,6 +52,7 @@ def dashboard_nav(request):
                         None,
                         "dashboard",
                     ),
+                    ("church:analytics", "Site analytics", "dashboard", None, "analytics"),
                     ("church:pastors", "Meet our leaders", "user", None, "pastors"),
                 ],
             ),

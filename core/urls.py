@@ -21,5 +21,6 @@ urlpatterns = [
     path("devotionals/", views.DevotionalsView.as_view(), name="devotionals"),
     path("events/", views.EventsView.as_view(), name="events"),
     path("subscribe/", views.subscribe, name="subscribe"),
+    path("cookie-preferences/", views.cookie_preferences, name="cookie_preferences"),
     path("events/<int:pk>/", views.event_detail, name="event"),
 ]

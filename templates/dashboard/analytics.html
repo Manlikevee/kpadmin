@@ -1,0 +1,51 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Site analytics{% endblock %}
+{% block crumb %}Site analytics{% endblock %}
+
+{% block extra_head %}
+<style>
+  .an-page { display: grid; gap: 14px; }
+  .an-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .an-head h1 { margin: 0 0 5px; }
+  .an-head p, .an-note { margin: 0; color: var(--muted); font-size: 13px; }
+  .an-stat { padding: 18px; }
+  .an-stat span { color: var(--muted); font-size: 12px; }
+  .an-stat strong { display: block; margin-top: 7px; font-size: 28px; font-variant-numeric: tabular-nums; }
+  .an-chart { display: grid; gap: 7px; margin-top: 16px; }
+  .an-row { display: grid; grid-template-columns: 95px minmax(40px, 1fr) 55px; align-items: center; gap: 10px; font-size: 12px; }
+  .an-day { color: var(--muted); white-space: nowrap; }
+  .an-track { height: 12px; overflow: hidden; border-radius: 99px; background: var(--bg); }
+  .an-bar { height: 100%; min-width: 0; border-radius: inherit; background: var(--brand); }
+  .an-value { text-align: right; font-variant-numeric: tabular-nums; }
+  .an-empty { color: var(--muted); padding: 20px 0; }
+  @media (max-width: 520px) { .an-row { grid-template-columns: 78px minmax(35px,1fr) 42px; gap: 7px; font-size: 11px; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="an-page">
+  <header class="an-head">
+    <div><h1>Site analytics</h1><p>Consent-based public page views. No visitor profiles or unique-user tracking.</p></div>
+  </header>
+  <div class="stats s3">
+    <article class="card an-stat"><span>Today</span><strong>{{ today_views }}</strong></article>
+    <article class="card an-stat"><span>This week</span><strong>{{ week_views }}</strong></article>
+    <article class="card an-stat"><span>This month</span><strong>{{ month_views }}</strong></article>
+  </div>
+  <article class="card">
+    <h2>Daily page views</h2>
+    <p class="s">Last 30 days · A page view is counted only after a visitor accepts analytics.</p>
+    <div class="an-chart" role="list" aria-label="Daily page views for the last 30 days">
+      {% for item in chart %}
+      <div class="an-row" role="listitem" aria-label="{{ item.day|date:'j M Y' }}: {{ item.views }} page views">
+        <time class="an-day" datetime="{{ item.day|date:'Y-m-d' }}">{{ item.day|date:"D j M" }}</time>
+        <div class="an-track" aria-hidden="true"><div class="an-bar" style="width: {{ item.width }}%"></div></div>
+        <span class="an-value">{{ item.views }}</span>
+      </div>
+      {% empty %}<p class="an-empty">No page views have been recorded yet.</p>{% endfor %}
+    </div>
+    <p class="an-note" style="margin-top:16px">{% if tracked_since %}Analytics began {{ tracked_since|date:"j F Y" }}. Totals include only visitors who accepted analytics.{% else %}No analytics totals yet. They will appear after visitors accept analytics.{% endif %}</p>
+  </article>
+</section>
+{% endblock %}
