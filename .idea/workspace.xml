@@ -6,9 +6,6 @@
   <component name="ChangeListManager">
     <list default="true" id="53a4340c-028d-4f9f-9eeb-2085bf816e33" name="Changes" comment="Online-only events now have an admin toggle and required join link. The homepage countdown skips them, while a separate banner is scheduled to appear one hour before the event, remain through its end, and open the join link.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/kingsportal/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/kingsportal/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/kingsportal/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/kingsportal/settings.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -52,6 +49,7 @@
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "Python.movie.executor": "Run",
     "Python.mydump.executor": "Run",
+    "Python.repair_media_paths.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
@@ -105,14 +103,6 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1792842501816</updated>
-    </task>
-    <task id="LOCAL-00023" summary="vee">
-      <option name="closed" value="true" />
-      <created>1793450132704</created>
-      <option name="number" value="00023" />
-      <option name="presentableId" value="LOCAL-00023" />
-      <option name="project" value="LOCAL" />
-      <updated>1793450132704</updated>
     </task>
     <task id="LOCAL-00024" summary="vee">
       <option name="closed" value="true" />
@@ -498,7 +488,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796516458605</updated>
     </task>
-    <option name="localTasksCounter" value="72" />
+    <task id="LOCAL-00072" summary="Online-only events now have an admin toggle and required join link. The homepage countdown skips them, while a separate banner is scheduled to appear one hour before the event, remain through its end, and open the join link.">
+      <option name="closed" value="true" />
+      <created>1796519718151</created>
+      <option name="number" value="00072" />
+      <option name="presentableId" value="LOCAL-00072" />
+      <option name="project" value="LOCAL" />
+      <updated>1796519718151</updated>
+    </task>
+    <option name="localTasksCounter" value="73" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">

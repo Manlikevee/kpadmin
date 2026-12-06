@@ -8,7 +8,12 @@ Run on the server after the downloaded assets and database fixture are in place:
 import argparse
 import hashlib
 import os
+import sys
 from pathlib import Path, PurePosixPath
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "kingsportal.settings")
 
@@ -145,10 +150,20 @@ def main():
         print("Applying matching files only; skipped records will remain unchanged for now.")
 
     for obj, field_name, source, destination, new_name in plans:
-        if source != destination:
+        moved = source != destination
+        if moved:
             destination.parent.mkdir(parents=True, exist_ok=True)
             source.replace(destination)
-        obj._base_manager.filter(pk=obj.pk).update(**{field_name: new_name})
+        try:
+            updated = obj.__class__._base_manager.filter(pk=obj.pk).update(**{field_name: new_name})
+            if not updated:
+                raise RuntimeError(f"Could not update {obj._meta.label} pk={obj.pk}; record was not found")
+        except Exception:
+            # Keep the file and row in sync if the database write fails.
+            if moved and destination.exists() and not source.exists():
+                source.parent.mkdir(parents=True, exist_ok=True)
+                destination.replace(source)
+            raise
 
     print(f"Updated {len(plans)} records. Keep a backup of the old media folder until the site is verified.")
     return 0
