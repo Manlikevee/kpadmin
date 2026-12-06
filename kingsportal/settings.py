@@ -80,6 +80,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -160,26 +161,28 @@ USE_TZ = True
 # Static files: CSS, JavaScript, logos, etc.
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-STATIC_ROOT = Path(os.environ.get(
-    "DJANGO_STATIC_ROOT",
-    str(BASE_DIR / "staticfiles" if DEBUG else Path.home() / "public_html" / "static"),
-))
+STATIC_ROOT = (
+    BASE_DIR / "staticfiles"
+    if DEBUG
+    else Path(os.environ.get("DJANGO_STATIC_ROOT", str(BASE_DIR / "staticfiles")))
+)
 
 # Uploaded media stays in the project media folder during development. On
 # cPanel, public_html/media is directly served by Apache and writable by the
 # Passenger application user. Override with DJANGO_MEDIA_ROOT if needed.
 MEDIA_URL = "/media/"
-MEDIA_ROOT = Path(os.environ.get(
-    "DJANGO_MEDIA_ROOT",
-    str(BASE_DIR / "media" if DEBUG else Path.home() / "public_html" / "media"),
-))
+MEDIA_ROOT = (
+    BASE_DIR / "media"
+    if DEBUG
+    else Path(os.environ.get("DJANGO_MEDIA_ROOT", str(Path.home() / "public_html" / "media")))
+)
 
 STORAGES = {
     "default": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
 

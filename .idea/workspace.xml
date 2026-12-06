@@ -5,14 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="53a4340c-028d-4f9f-9eeb-2085bf816e33" name="Changes" comment="Online-only events now have an admin toggle and required join link. The homepage countdown skips them, while a separate banner is scheduled to appear one hour before the event, remain through its end, and open the join link.">
-      <change beforePath="$PROJECT_DIR$/api/admin_views.py" beforeDir="false" afterPath="$PROJECT_DIR$/api/admin_views.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bible/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/bible/models.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bible/services.py" beforeDir="false" afterPath="$PROJECT_DIR$/bible/services.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bible/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/bible/views.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/church/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/church/models.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/church/storage.py" beforeDir="false" afterPath="$PROJECT_DIR$/church/storage.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/kingsportal/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/kingsportal/settings.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/website/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/website/base.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -108,14 +102,6 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1792842501816</updated>
-    </task>
-    <task id="LOCAL-00021" summary="vee">
-      <option name="closed" value="true" />
-      <created>1793448558227</created>
-      <option name="number" value="00021" />
-      <option name="presentableId" value="LOCAL-00021" />
-      <option name="project" value="LOCAL" />
-      <updated>1793448558227</updated>
     </task>
     <task id="LOCAL-00022" summary="vee">
       <option name="closed" value="true" />
@@ -501,7 +487,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796505522709</updated>
     </task>
-    <option name="localTasksCounter" value="70" />
+    <task id="LOCAL-00070" summary="Online-only events now have an admin toggle and required join link. The homepage countdown skips them, while a separate banner is scheduled to appear one hour before the event, remain through its end, and open the join link.">
+      <option name="closed" value="true" />
+      <created>1796515060056</created>
+      <option name="number" value="00070" />
+      <option name="presentableId" value="LOCAL-00070" />
+      <option name="project" value="LOCAL" />
+      <updated>1796515060056</updated>
+    </task>
+    <option name="localTasksCounter" value="71" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
