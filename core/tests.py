@@ -143,3 +143,10 @@ class SitemapAndRobotsTests(TestCase):
             sitemap = self.client.get("/sitemap.xml").content.decode()
         self.assertIn("Sitemap: https://testserver/sitemap.xml", robots)
         self.assertIn("<loc>https://testserver/</loc>", sitemap)
+
+    def test_google_verification_file(self):
+        reply = self.client.get("/googlef505a03572e10c45.html")
+        self.assertEqual(reply.status_code, 200)
+        self.assertEqual(reply.content.decode(), "google-site-verification: googlef505a03572e10c45.html")
+        self.assertEqual(self.client.get("/google0000000000000000.html").status_code, 404)
+        self.assertNotIn("google", self.client.get("/sitemap.xml").content.decode())

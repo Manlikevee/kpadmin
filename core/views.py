@@ -42,6 +42,16 @@ def robots_txt(request):
     return HttpResponse("\n".join(lines) + "\n", content_type="text/plain; charset=utf-8")
 
 
+# Google Search Console proves who runs the site by fetching a small file it names itself.
+GOOGLE_VERIFICATION_FILES = ("googlef505a03572e10c45.html",)
+
+
+def google_site_verification(request, filename):
+    if filename not in GOOGLE_VERIFICATION_FILES:
+        raise Http404
+    return HttpResponse(f"google-site-verification: {filename}", content_type="text/html; charset=utf-8")
+
+
 def todays_devotional():
     return Devotional.objects.filter(is_published=True, date__lte=timezone.localdate()).first()
 
