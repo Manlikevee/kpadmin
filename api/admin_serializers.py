@@ -133,7 +133,7 @@ class BibleTranslationAdminSerializer(BibleVersionSerializer):
 class SermonNoteSerializer(serializers.ModelSerializer):
     class Meta:
         model = SermonNote
-        fields = ("speaker", "series", "notes", "is_featured", "is_hidden", "updated_at")
+        fields = ("speaker", "series", "notes", "is_featured", "is_hidden", "show_live_recording", "updated_at")
         read_only_fields = ("updated_at",)
 
 

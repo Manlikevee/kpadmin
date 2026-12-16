@@ -11,6 +11,7 @@ from accounts.mixins import StaffRequiredMixin
 
 from .forms import SermonNoteForm
 from .models import SermonNote
+from .views import hidden_as_recording, is_live_recording
 from .youtube import get_service
 
 
@@ -19,7 +20,9 @@ class SermonAdminList(StaffRequiredMixin, View):
         page = get_service().get_sermons(page_token=request.GET.get("page_token", ""), page_size=12)
         notes = {n.video_id: n for n in SermonNote.objects.filter(
             video_id__in=[v["video_id"] for v in page["items"]])}
-        items = [dict(v, note=notes.get(v["video_id"])) for v in page["items"]]
+        items = [dict(v, note=notes.get(v["video_id"]),
+                      held_back=hidden_as_recording(v, notes.get(v["video_id"])))
+                 for v in page["items"]]
         return render(request, "dashboard/sermons-media.html", {"sermons": items, "page": page, "page_id": "sermons-media"})
 
 
@@ -35,7 +38,10 @@ def sermon_admin_detail(request, video_id):
     if not video:
         raise Http404
     note = SermonNote.objects.filter(video_id=video_id).first()
-    return render(request, "dashboard/sermon-detail.html", {"video": video, "note": note, "page_id": "sermons-media"})
+    return render(request, "dashboard/sermon-detail.html", {
+        "video": video, "note": note, "page_id": "sermons-media",
+        "live_recording": is_live_recording(video), "held_back": hidden_as_recording(video, note),
+    })
 
 
 @login_required
@@ -46,6 +52,9 @@ def sermon_admin_edit(request, video_id):
         raise Http404
     note, _ = SermonNote.objects.get_or_create(video_id=video_id)
     form = SermonNoteForm(request.POST or None, instance=note)
+    if not is_live_recording(video):
+        # The tick only means something for a live-stream recording.
+        form.fields.pop("show_live_recording")
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Sermon details saved.")

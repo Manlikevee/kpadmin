@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 from django.views.generic import TemplateView
 
 from church.models import Branch, Devotional, Event, GalleryImage, Ministry, PraiseReport, Pastor
-from sermons.views import overlay_notes
+from sermons.views import overlay_notes, visible_sermons
 from sermons.youtube import get_service
 
 from .forms import CellSignupForm, ContactForm, PublicPrayerForm, PublicPraiseForm, ShuttleRequestForm, VisitForm
@@ -70,7 +70,8 @@ class HomeView(Page):
 
     def get_context_data(self, **kw):
         ctx = super().get_context_data(**kw)
-        sermons = overlay_notes(get_service().get_sermons(page_size=4)["items"])
+        # Take the same first page the Sermons page uses, then keep the newest four that may be shown.
+        sermons = visible_sermons(get_service(), page_size=12)[1][:4]
         now = timezone.now()
         today = timezone.localdate()
         upcoming_events = []
