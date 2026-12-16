@@ -987,14 +987,31 @@ def _gallery_return_url(request):
 CELL_SIGNUP_SUBJECT = "Cell group sign-up"
 
 
-def website_requests(user, tab):
-    """Shuttle requests or cell sign-ups from the website forms, limited to the campuses this user manages.
+REQUEST_TABS = ("shuttle", "cell", "visit", "contact")
+REQUEST_TAB_FILES = {
+    "shuttle": "shuttle-requests",
+    "cell": "cell-sign-ups",
+    "visit": "plan-a-visit",
+    "contact": "contact-messages",
+}
 
-    Super admins see everything. Branch admins only see requests for their own campuses, so a
-    sign-up with no campus chosen is visible to super admins only.
+
+def request_tab(value):
+    return value if value in REQUEST_TABS else "shuttle"
+
+
+def website_requests(user, tab):
+    """Messages from the website forms, one kind per tab, limited to the campuses this user manages.
+
+    Super admins see everything. Branch admins only see requests for their own campuses, so anything
+    sent with no campus chosen (every Contact page message) is visible to super admins only.
     """
     if tab == "cell":
         qs = ContactMessage.objects.filter(kind=ContactMessage.Kind.CONTACT, subject=CELL_SIGNUP_SUBJECT)
+    elif tab == "visit":
+        qs = ContactMessage.objects.filter(kind=ContactMessage.Kind.VISIT)
+    elif tab == "contact":
+        qs = ContactMessage.objects.filter(kind=ContactMessage.Kind.CONTACT).exclude(subject=CELL_SIGNUP_SUBJECT)
     else:
         qs = ContactMessage.objects.filter(kind=ContactMessage.Kind.SHUTTLE)
     return scope_to_branches(qs.select_related("branch"), user).order_by("-created_at")
@@ -1016,11 +1033,11 @@ def _request_details(item):
 def _csv_safe(value):
     """Stop a spreadsheet treating visitor-typed text as a formula."""
     value = "" if value is None else str(value)
-    return "'" + value if value[:1] in ("=", "+", "-", "@") else value
+    return "'" + value if value.lstrip()[:1] in ("=", "+", "-", "@") else value
 
 
 class WebsiteRequestsView(StaffRequiredMixin, View):
-    """Dashboard list of shuttle requests and cell group sign-ups sent from the website."""
+    """Dashboard list of what visitors send from the website forms: shuttle, cell, visit and contact."""
 
     template_name = "dashboard/website-requests.html"
 
@@ -1028,12 +1045,12 @@ class WebsiteRequestsView(StaffRequiredMixin, View):
         import csv
 
         user = request.user
-        tab = "cell" if request.GET.get("tab") == "cell" else "shuttle"
+        tab = request_tab(request.GET.get("tab"))
         branches = branches_for(user)
         requests_qs = website_requests(user, tab)
         open_total = requests_qs.filter(handled=False).count()
         branch_filter = request.GET.get("branch", "")
-        if branch_filter and branches.filter(pk=branch_filter).exists():
+        if tab != "contact" and branch_filter.isascii() and branch_filter.isdigit() and branches.filter(pk=branch_filter).exists():
             requests_qs = requests_qs.filter(branch_id=branch_filter)
         else:
             branch_filter = ""
@@ -1047,12 +1064,16 @@ class WebsiteRequestsView(StaffRequiredMixin, View):
 
         if request.GET.get("export") == "csv":
             response = HttpResponse(content_type="text/csv; charset=utf-8")
-            name = "cell-sign-ups" if tab == "cell" else "shuttle-requests"
+            name = REQUEST_TAB_FILES[tab]
             response["Content-Disposition"] = f'attachment; filename="{name}-{timezone.localdate():%Y-%m-%d}.csv"'
             response.write("\ufeff")
             writer = csv.writer(response)
             if tab == "cell":
                 writer.writerow(["Received", "Name", "Phone", "Campus", "Postcode area", "Handled"])
+            elif tab == "visit":
+                writer.writerow(["Received", "Name", "Phone", "Email", "Campus", "Message", "Handled"])
+            elif tab == "contact":
+                writer.writerow(["Received", "Name", "Phone", "Email", "Subject", "Message", "Handled"])
             else:
                 writer.writerow(["Received", "Name", "Phone", "Email", "Campus", "Pickup point", "Passengers", "Handled"])
             for item in requests_qs.iterator():
@@ -1062,6 +1083,10 @@ class WebsiteRequestsView(StaffRequiredMixin, View):
                 done = "Yes" if item.handled else "No"
                 if tab == "cell":
                     row = [received, item.name, item.phone, campus, item.postcode, done]
+                elif tab == "visit":
+                    row = [received, item.name, item.phone, item.email, campus, item.message, done]
+                elif tab == "contact":
+                    row = [received, item.name, item.phone, item.email, item.subject, item.message, done]
                 else:
                     row = [received, item.name, item.phone, item.email, campus, item.pickup, item.passengers, done]
                 writer.writerow([_csv_safe(value) for value in row])
@@ -1082,6 +1107,8 @@ class WebsiteRequestsView(StaffRequiredMixin, View):
             "open_total": open_total,
             "shuttle_open": website_requests(user, "shuttle").filter(handled=False).count(),
             "cell_open": website_requests(user, "cell").filter(handled=False).count(),
+            "visit_open": website_requests(user, "visit").filter(handled=False).count(),
+            "contact_open": website_requests(user, "contact").filter(handled=False).count(),
             "query": query,
             "page_id": "website-requests",
         })
@@ -1091,7 +1118,7 @@ class WebsiteRequestHandled(StaffRequiredMixin, View):
     """Tick or untick 'handled' on one request the user is allowed to see."""
 
     def post(self, request, pk):
-        tab = "cell" if request.POST.get("tab") == "cell" else "shuttle"
+        tab = request_tab(request.POST.get("tab"))
         item = get_object_or_404(website_requests(request.user, tab), pk=pk)
         item.handled = request.POST.get("handled") == "1"
         item.save(update_fields=["handled"])
