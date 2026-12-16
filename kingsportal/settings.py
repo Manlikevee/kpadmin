@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sitemaps",
 
     # Kept installed because older migrations refer to the Cloudinary storage
     # classes. New uploads use local filesystem storage.

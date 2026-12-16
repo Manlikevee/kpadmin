@@ -4,7 +4,8 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from django.contrib import messages
 from django.db.models import Count, Q
-from django.http import Http404, JsonResponse
+from django.conf import settings
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -24,6 +25,21 @@ from .shuttle_sheet import send_booking
 
 def public_events():
     return Event.objects.filter(status="confirmed").select_related("branch")
+
+
+def robots_txt(request):
+    """Tell search engines what to skip and where the sitemap is."""
+    scheme = "http" if settings.DEBUG else "https"
+    lines = [
+        "User-agent: *",
+        "Disallow: /portal/",
+        "Disallow: /accounts/",
+        "Disallow: /api/",
+        "Disallow: /django-admin/",
+        "",
+        f"Sitemap: {scheme}://{request.get_host()}{reverse('sitemap')}",
+    ]
+    return HttpResponse("\n".join(lines) + "\n", content_type="text/plain; charset=utf-8")
 
 
 def todays_devotional():

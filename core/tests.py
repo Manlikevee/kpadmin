@@ -92,3 +92,54 @@ class ShuttleSheetTests(TestCase):
         for body in (b"null", b"[]", b"<html>Sign in</html>"):
             with mock.patch("core.shuttle_sheet.urllib.request.urlopen", return_value=FakeReply(body)):
                 self.assertFalse(send_booking(obj, "Asda (PE1 1ET)", 1))
+
+
+class SitemapAndRobotsTests(TestCase):
+    def test_robots_lists_private_areas_and_the_sitemap(self):
+        reply = self.client.get("/robots.txt")
+        self.assertEqual(reply.status_code, 200)
+        self.assertTrue(reply["Content-Type"].startswith("text/plain"))
+        body = reply.content.decode()
+        for path in ("/portal/", "/accounts/", "/api/", "/django-admin/"):
+            self.assertIn(f"Disallow: {path}", body)
+        self.assertIn("/sitemap.xml", body)
+
+    def test_sitemap_has_public_pages_only(self):
+        from church.models import Ministry
+
+        shown = Ministry.objects.create(name="Ushers")
+        hidden = Ministry.objects.create(name="Old team", is_active=False)
+        reply = self.client.get("/sitemap.xml")
+        self.assertEqual(reply.status_code, 200)
+        body = reply.content.decode()
+        for path in ("/new-here/", "/locations/", "/sermons/", "/events/", f"/ministries/{shown.pk}/"):
+            self.assertIn(f"{path}</loc>", body)
+        for path in (f"/ministries/{hidden.pk}/", "/portal/", "/accounts/", "/prayer/"):
+            self.assertNotIn(path, body)
+
+    def test_sitemap_lists_only_confirmed_events_still_to_come(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from church.models import Event
+
+        now = timezone.now()
+        coming = Event.objects.create(title="Coming", start_at=now + timedelta(days=3), status="confirmed")
+        past = Event.objects.create(title="Past", start_at=now - timedelta(days=3), status="confirmed")
+        draft = Event.objects.create(title="Draft", start_at=now + timedelta(days=3), status="draft")
+        cancelled = Event.objects.create(title="Off", start_at=now + timedelta(days=3), status="cancelled")
+        weekly = Event.objects.create(title="Weekly", start_at=now - timedelta(days=30), status="confirmed", repeat="weekly")
+        body = self.client.get("/sitemap.xml").content.decode()
+        self.assertIn(f"/events/{coming.pk}/</loc>", body)
+        self.assertIn(f"/events/{weekly.pk}/</loc>", body)
+        self.assertNotIn(f"/events/{past.pk}/</loc>", body)
+        self.assertNotIn(f"/events/{draft.pk}/</loc>", body)
+        self.assertNotIn(f"/events/{cancelled.pk}/</loc>", body)
+
+    def test_live_site_links_use_https(self):
+        with self.settings(DEBUG=False):
+            robots = self.client.get("/robots.txt").content.decode()
+            sitemap = self.client.get("/sitemap.xml").content.decode()
+        self.assertIn("Sitemap: https://testserver/sitemap.xml", robots)
+        self.assertIn("<loc>https://testserver/</loc>", sitemap)
