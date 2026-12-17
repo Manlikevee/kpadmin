@@ -29,7 +29,7 @@ from church.models import (Announcement, Branch, Devotional, Event, Member, Noti
 from church.gallery import resolve_gallery_branch, save_gallery_image
 from church.views import DevotionalDetail
 from core.models import SiteSettings
-from sermons.views import overlay_notes
+from sermons.views import overlay_notes, visible_sermons
 from sermons.youtube import get_service
 
 from . import serializers as s
@@ -562,8 +562,9 @@ class SermonListView(APIView):
             size = int(request.query_params.get("page_size", 12))
         except ValueError:
             size = 12
-        page = get_service().get_sermons(page_token=request.query_params.get("page_token", ""), page_size=size)
-        return Response({"results": overlay_notes(page["items"]), "next_page_token": page["next_page_token"],
+        page, items = visible_sermons(
+            get_service(), page_token=request.query_params.get("page_token", ""), page_size=size)
+        return Response({"results": items, "next_page_token": page["next_page_token"],
                          "prev_page_token": page["prev_page_token"], "stale": page["stale"], "error": page["error"]})
 
 

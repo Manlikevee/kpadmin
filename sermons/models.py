@@ -10,6 +10,10 @@ class SermonNote(models.Model):
     notes = models.TextField(blank=True)
     is_featured = models.BooleanField(default=False)
     is_hidden = models.BooleanField(default=False, help_text="Hide this video from the website and app.")
+    show_live_recording = models.BooleanField(
+        default=False,
+        help_text="Recordings of live streams stay off the website and app unless this is ticked.",
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

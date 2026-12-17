@@ -7,13 +7,28 @@ from .models import SermonNote
 from .youtube import get_service
 
 
+def is_live_recording(video):
+    """True for the recording YouTube keeps after a live stream has ended.
+
+    These are usually the whole unedited service, so they stay off the website and app
+    until an admin chooses to show one. A stream that is live or scheduled is not a recording.
+    """
+    return bool(video.get("actual_start")) and video.get("live_status", "none") == "none"
+
+
+def hidden_as_recording(video, note):
+    return is_live_recording(video) and not (note and note.show_live_recording)
+
+
 def overlay_notes(videos):
-    """Attach local metadata and drop videos hidden by an admin."""
+    """Attach local metadata and drop videos hidden by an admin or kept back as live recordings."""
     notes = {n.video_id: n for n in SermonNote.objects.filter(video_id__in=[v["video_id"] for v in videos])}
     out = []
     for v in videos:
         note = notes.get(v["video_id"])
         if note and note.is_hidden:
+            continue
+        if hidden_as_recording(v, note):
             continue
         v = dict(v, speaker=note.speaker if note else "", series=note.series if note else "",
                  featured=bool(note and note.is_featured))
@@ -21,10 +36,26 @@ def overlay_notes(videos):
     return out
 
 
+def visible_sermons(svc, page_token="", page_size=12, extra_pages=3):
+    """One page of sermons the public may see, as ``(page, items)``.
+
+    When every video on the page is hidden or held back, look at the next few pages too,
+    so a run of live-stream recordings never leaves the page empty.
+    """
+    page = svc.get_sermons(page_token=page_token, page_size=page_size)
+    items = overlay_notes(page["items"])
+    newer = page.get("prev_page_token", "")
+    while not items and page.get("next_page_token") and extra_pages > 0:
+        page = svc.get_sermons(page_token=page["next_page_token"], page_size=page_size)
+        items = overlay_notes(page["items"])
+        extra_pages -= 1
+    # "Newer" must lead back from where the visitor asked to be, not into the pages just skipped.
+    return {**page, "prev_page_token": newer}, items
+
+
 def sermon_list(request):
     svc = get_service()
-    page = svc.get_sermons(page_token=request.GET.get("page_token", ""), page_size=12)
-    items = overlay_notes(page["items"])
+    page, items = visible_sermons(svc, page_token=request.GET.get("page_token", ""), page_size=12)
     return render(request, "website/sermons.html", {
         "sermons": items, "page": page,
         "featured": items[0] if items and not request.GET.get("page_token") else None,
