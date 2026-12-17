@@ -239,6 +239,8 @@ class Event(TimeStamped):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT, db_index=True)
     created_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     extra_note = models.TextField(blank=True)
+    flyer = models.ImageField(upload_to="events/%Y/%m/", storage=MediaStorage(), blank=True,
+                              help_text="Optional flyer shown on the event page and when the link is shared.")
     class Meta:
         ordering = ["start_at"]
         constraints = [
