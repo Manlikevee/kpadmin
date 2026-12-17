@@ -1,13 +1,16 @@
 import re
 from django import forms
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import UploadedFile
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.html import format_html
 
 from accounts.access import branches_for
 from push_notifications.models import DevicePushToken
 
 from . import services
+from .gallery import SUPPORTED_IMAGE_HINT
 from .models import (Announcement, Branch, Devotional, Event, GivingRecord, Member, Ministry,
                      Notification, PraiseReport, Story, WorkerApplication, WorkerAssignment, Note, Rota, RotaPosition, Pastor,
                      GalleryImage, NewsletterSubscriber)
@@ -137,11 +140,55 @@ class EventForm(ScopedForm):
     start_at = dt_field(required=True, label="Starts")
     end_at = dt_field(label="Ends (optional)")
 
+    flyer = forms.FileField(
+        required=False, label="Flyer (optional)",
+        widget=forms.FileInput(attrs={"accept": "image/*,.heic,.heif"}),
+        help_text=f"Shown on the event page and when the link is shared. {SUPPORTED_IMAGE_HINT}, up to 20 MB.",
+    )
+    remove_flyer = forms.BooleanField(required=False, label="Remove the current flyer")
+
     class Meta:
         model = Event
-        fields = ("title", "start_at", "end_at", "location", "branch", "description", "capacity",
+        fields = ("title", "start_at", "end_at", "location", "branch", "description", "flyer", "remove_flyer", "capacity",
                   "status", "kind", "repeat", "online_only", "online_url", 'extra_note')
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        current = self.instance.flyer if self.instance and self.instance.pk else None
+        if current:
+            self.fields["flyer"].label = "Replace the flyer (optional)"
+            self.fields["flyer"].help_text = format_html(
+                'This event has a flyer: <a href="{}" target="_blank" rel="noopener">view it</a>. '
+                "Choose a file only to replace it. {}, up to 20 MB.", current.url, SUPPORTED_IMAGE_HINT)
+        else:
+            del self.fields["remove_flyer"]
+
+    def full_clean(self):
+        super().full_clean()
+        # Browsers empty a file box when a form comes back with errors. Say so, and untick "remove",
+        # so a second Save cannot delete the flyer while the admin believes they replaced it.
+        if self.is_bound and self.errors and self.files.get("flyer"):
+            if "flyer" not in self.errors:
+                self.add_error("flyer", "Please choose the flyer again after fixing the error above.")
+            if "remove_flyer" in self.data:
+                self.data = self.data.copy()
+                del self.data["remove_flyer"]
+
+    def clean_flyer(self):
+        flyer = self.cleaned_data.get("flyer")
+        self.new_flyer_chosen = isinstance(flyer, UploadedFile)
+        if self.new_flyer_chosen:
+            from .flyers import prepare_event_flyer
+
+            return prepare_event_flyer(flyer)
+        return flyer
+
+    def save(self, commit=True):
+        # A newly chosen file wins; the tick only removes the flyer when no new file was chosen.
+        if self.cleaned_data.get("remove_flyer") and not getattr(self, "new_flyer_chosen", False):
+            self.instance.flyer = ""
+        return super().save(commit=commit)
 
     def clean(self):
         cleaned = super().clean()

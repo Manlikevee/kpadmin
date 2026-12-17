@@ -1,7 +1,14 @@
 {% extends "website/base.html" %}{% load static %}
 {% block title %}{{ event.title }} · KP Global{% endblock %}
 {% block description %}{{ event.description|default:"Event details and service information."|striptags|truncatechars:160 }}{% endblock %}
-{% block content %}<section class="phero dk"><div class="wrap"><div class="crumbs"><a href="{% url 'core:home' %}">Home</a><span>/</span><a href="{% url 'core:events' %}">Events</a><span>/</span><span>{{ event.title }}</span></div><h1>{{ event.title }}</h1>{% if event.online_only %}<a class="btn btn-p" href="{{ event.online_url }}" target="_blank" rel="noopener noreferrer">Join online</a>{% endif %}</div></section><section class="sec"><div class="wrap two"><div><div class="prose"><p>{{ event.description|default:"Join us!"|linebreaksbr }}</p></div><dl class="kv" style="margin-top:28px"><div><dt>Date</dt><dd>
+{% block og_text %}<meta property="og:title" content="{{ event.title }} | Kings Portal Global">
+<meta property="og:description" content="{{ event.description|default:"Event details and service information."|striptags|truncatechars:160 }}">{% endblock %}
+{% block twitter_text %}<meta name="twitter:title" content="{{ event.title }} | Kings Portal Global">
+<meta name="twitter:description" content="{{ event.description|default:"Event details and service information."|striptags|truncatechars:160 }}">{% endblock %}
+{% block og_image %}{% if event.flyer %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ event.flyer.url }}">
+<meta property="og:image:alt" content="{{ event.title }} flyer">
+<meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ event.flyer.url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block content %}<section class="phero dk"><div class="wrap"><div class="crumbs"><a href="{% url 'core:home' %}">Home</a><span>/</span><a href="{% url 'core:events' %}">Events</a><span>/</span><span>{{ event.title }}</span></div><h1>{{ event.title }}</h1>{% if event.online_only %}<a class="btn btn-p" href="{{ event.online_url }}" target="_blank" rel="noopener noreferrer">Join online</a>{% endif %}</div></section><section class="sec"><div class="wrap two"><div>{% if event.flyer %}<a class="ev-flyer" href="{{ event.flyer.url }}" target="_blank" rel="noopener" style="display:block;margin-bottom:28px"><img src="{{ event.flyer.url }}" alt="{{ event.title }} flyer" style="display:block;max-width:100%;max-height:85vh;width:auto;height:auto;border-radius:18px"></a>{% endif %}<div class="prose"><p>{{ event.description|default:"Join us!"|linebreaksbr }}</p></div><dl class="kv" style="margin-top:28px"><div><dt>Date</dt><dd>
 {% if event.extra_note %}
 
     {{ event.extra_note }}

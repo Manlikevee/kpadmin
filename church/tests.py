@@ -288,7 +288,7 @@ class GalleryTests(BaseCase):
 
         with Image.open(BytesIO(item.image.read())) as saved:
             self.assertEqual(saved.format, "JPEG")
-            self.assertLessEqual(max(saved.size), 2000)
+            self.assertEqual(max(saved.size), 1600)
 
     def test_gallery_page_is_paginated(self):
         for index in range(16):
@@ -447,3 +447,136 @@ class WebsiteRequestsTests(BaseCase):
         self.assertIn("Other: =SUM(1)", body)          # text inside a cell is fine
         self.CM.objects.filter(pk=self.s2.pk).update(name="=HYPERLINK(1)")
         self.assertIn("'=HYPERLINK(1)", self.client.get(self.url, {"export": "csv"}).content.decode("utf-8-sig"))
+
+
+class EventFlyerTests(BaseCase):
+    """Optional flyer picture on an event: dashboard upload, public page, share preview."""
+
+    def setUp(self):
+        super().setUp()
+        self.media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.media, ignore_errors=True)
+        override = override_settings(MEDIA_ROOT=self.media)
+        override.enable()
+        self.addCleanup(override.disable)
+        self.client.force_login(self.sa)
+
+    def image(self, name="Cross Over.png", size=(3000, 1600), mode="RGB"):
+        from PIL import Image
+        buffer = BytesIO()
+        Image.new(mode, size, "orange").save(buffer, format="PNG")
+        return SimpleUploadedFile(name, buffer.getvalue(), content_type="image/png")
+
+    def data(self, **extra):
+        return {"title": "Cross Over Service", "start_at": "2026-12-31T21:00", "status": "confirmed",
+                "kind": "service", "repeat": "none", "location": "Holme", **extra}
+
+    def create(self, **extra):
+        response = self.client.post(reverse("church:event_create"), self.data(**extra))
+        self.assertEqual(response.status_code, 302, getattr(response, "context", None) and response.context["form"].errors)
+        return Event.objects.get(title="Cross Over Service")
+
+    def test_event_without_flyer_is_unchanged(self):
+        event = self.create()
+        self.assertFalse(event.flyer)
+        html = self.client.get(reverse("core:event", args=[event.pk])).content.decode()
+        self.assertNotIn("ev-flyer", html)
+        self.assertIn("site/logo", html.split('property="og:image"')[1][:200])
+        self.assertEqual(html.count('property="og:image"'), 1)
+        self.assertEqual(html.count('name="twitter:image"'), 1)
+
+    def test_flyer_is_compressed_and_shown_on_the_event_page(self):
+        from PIL import Image
+        event = self.create(flyer=self.image())
+        self.assertTrue(event.flyer.name.startswith("events/"))
+        self.assertTrue(event.flyer.name.endswith(".jpg"))
+        with Image.open(event.flyer.path) as saved:
+            self.assertEqual(saved.format, "JPEG")
+            self.assertEqual(max(saved.size), 1600)
+        html = self.client.get(reverse("core:event", args=[event.pk])).content.decode()
+        self.assertIn(f'<img src="{event.flyer.url}" alt="Cross Over Service flyer"', html)
+        self.assertIn(f'http://testserver{event.flyer.url}', html.split('property="og:image"')[1][:300])
+        self.assertEqual(html.count('property="og:image"'), 1)
+        self.assertEqual(html.count('name="twitter:image"'), 1)
+
+    def test_file_that_is_not_an_image_is_refused(self):
+        bad = SimpleUploadedFile("flyer.png", b"<script>alert(1)</script>", content_type="image/png")
+        response = self.client.post(reverse("church:event_create"), self.data(flyer=bad))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("could not be read as an image", str(response.context["form"].errors["flyer"]))
+        self.assertFalse(Event.objects.filter(title="Cross Over Service").exists())
+
+    def test_editing_keeps_the_flyer_and_the_remove_tick_removes_it(self):
+        create_page = self.client.get(reverse("church:event_create")).content.decode()
+        self.assertNotIn('name="remove_flyer"', create_page)
+        event = self.create(flyer=self.image())
+        name = event.flyer.name
+        edit = reverse("church:event_edit", args=[event.pk])
+        page = self.client.get(edit).content.decode()
+        self.assertIn("Replace the flyer (optional)", page)
+        self.assertIn(f'<a href="{event.flyer.url}"', page)
+        # The upload's label must hold only the file input, so tapping it can never tick "remove".
+        self.assertNotIn("flyer-clear", page)
+        self.assertEqual(self.client.post(edit, self.data(location="Short Drove")).status_code, 302)
+        event.refresh_from_db()
+        self.assertEqual((event.flyer.name, event.location), (name, "Short Drove"))
+        # A new file together with the tick replaces the flyer: the new file wins.
+        self.assertEqual(self.client.post(edit, self.data(flyer=self.image("New.png"), remove_flyer="on")).status_code, 302)
+        event.refresh_from_db()
+        self.assertTrue(event.flyer and event.flyer.name != name)
+        self.assertEqual(self.client.post(edit, self.data(remove_flyer="on")).status_code, 302)
+        event.refresh_from_db()
+        self.assertFalse(event.flyer)
+
+    def test_stored_name_is_plain_and_not_guessable(self):
+        one = self.create(flyer=self.image("../évènement flyer.php.png"))
+        self.assertRegex(one.flyer.name, r"^events/\d{4}/\d{2}/[a-z0-9-]+-[0-9a-f]{8}\.jpg$")
+        self.assertNotIn("php", one.flyer.name.rsplit("/", 1)[1].split("-")[-1])
+
+    def test_share_preview_uses_the_event_title(self):
+        event = self.create(flyer=self.image())
+        html = self.client.get(reverse("core:event", args=[event.pk])).content.decode()
+        self.assertIn('<meta property="og:title" content="Cross Over Service | Kings Portal Global">', html)
+        for tag in ('property="og:title"', 'property="og:description"', 'name="twitter:title"', 'name="twitter:description"'):
+            self.assertEqual(html.count(tag), 1, tag)
+        home = self.client.get(reverse("core:home")).content.decode()
+        self.assertIn('<meta property="og:title" content="Kings Portal Global | Centre for Exploits">', home)
+
+    def test_campus_admin_can_add_a_flyer_to_their_own_event(self):
+        self.client.force_login(self.ba1)
+        event = self.create(branch=self.b1.pk, flyer=self.image(mode="RGBA", size=(400, 400)))
+        self.assertTrue(event.flyer)
+
+    def test_error_elsewhere_keeps_the_flyer_and_asks_for_the_file_again(self):
+        event = self.create(flyer=self.image())
+        name = event.flyer.name
+        edit = reverse("church:event_edit", args=[event.pk])
+        response = self.client.post(edit, self.data(title="", flyer=self.image("New.png"), remove_flyer="on"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("choose the flyer again", str(response.context["form"].errors["flyer"]))
+        self.assertNotIn("checked", str(response.context["form"]["remove_flyer"]))
+        event.refresh_from_db()
+        self.assertEqual(event.flyer.name, name)
+        bad = SimpleUploadedFile("flyer.png", b"not an image", content_type="image/png")
+        self.assertEqual(self.client.post(edit, self.data(flyer=bad, remove_flyer="on")).status_code, 200)
+        event.refresh_from_db()
+        self.assertEqual(event.flyer.name, name)
+
+    def test_campus_admin_cannot_remove_another_campus_flyer(self):
+        event = self.create(branch=self.b2.pk, flyer=self.image())
+        self.client.force_login(self.ba1)
+        response = self.client.post(reverse("church:event_edit", args=[event.pk]), self.data(remove_flyer="on"))
+        self.assertIn(response.status_code, (403, 404))
+        event.refresh_from_db()
+        self.assertTrue(event.flyer)
+
+    def test_teen_cell_page_and_dashboard_detail_show_the_flyer(self):
+        event = self.create(flyer=self.image())
+        Event.objects.filter(pk=event.pk).update(title="Teen Cell Hangout")
+        html = self.client.get(reverse("core:event", args=[event.pk])).content.decode()
+        self.assertIn(f'<img src="{event.flyer.url}" alt="Teen Cell Hangout flyer"', html)
+        self.assertIn(f"http://testserver{event.flyer.url}", html.split('property="og:image"')[1][:300])
+        self.assertEqual(html.count('property="og:image"'), 1)
+        self.assertEqual(html.count('name="twitter:image"'), 1)
+        self.assertContains(self.client.get(reverse("church:event_detail", args=[event.pk])), "View flyer")
+
