@@ -350,6 +350,9 @@ class WebsiteRequestsTests(BaseCase):
                      message="Postcode area: LU1")
         self.c0 = mk(kind="contact", subject="Cell group sign-up", name="Dee", phone="0703", message="Postcode area: PE1")
         self.other = mk(kind="contact", subject="Hello", name="Eve", email="e@example.org", branch=self.b1, message="Hi")
+        self.nobranch = mk(kind="contact", subject="Question", name="Gus", email="g@example.org", message="=1+1")
+        self.v1 = mk(kind="visit", subject="Plan a visit", name="Fay", email="f@example.org", branch=self.b1, message="Two kids")
+        self.v2 = mk(kind="visit", subject="Plan a visit", name="Hal", email="h@example.org", branch=self.b2)
         self.url = reverse("church:website_requests")
 
     def names(self, response):
@@ -374,6 +377,44 @@ class WebsiteRequestsTests(BaseCase):
         self.client.force_login(self.sa)
         for tab in ("shuttle", "cell"):
             self.assertNotIn("Eve", self.names(self.client.get(self.url, {"tab": tab})))
+
+    def test_visit_and_contact_tabs(self):
+        self.client.force_login(self.sa)
+        self.assertEqual(self.names(self.client.get(self.url, {"tab": "visit"})), ["Fay", "Hal"])
+        response = self.client.get(self.url, {"tab": "contact"})
+        self.assertEqual(self.names(response), ["Eve", "Gus"])      # cell sign-ups stay in their own tab
+        self.assertContains(response, "Question")
+        self.assertEqual(response.context["visit_open"], 2)
+        self.assertEqual(response.context["contact_open"], 2)
+        # A campus admin sees their campus only; messages with no campus are for super admins.
+        self.client.force_login(self.ba1)
+        self.assertEqual(self.names(self.client.get(self.url, {"tab": "visit"})), ["Fay"])
+        self.assertEqual(self.names(self.client.get(self.url, {"tab": "contact"})), ["Eve"])
+        # A campus id that is not a number is ignored, not an error.
+        self.assertEqual(self.client.get(self.url, {"tab": "visit", "branch": "abc"}).status_code, 200)
+        self.assertEqual(self.client.get(self.url, {"tab": "visit", "branch": "\u00b2"}).status_code, 200)
+        # An unknown tab falls back to shuttle.
+        self.assertEqual(self.names(self.client.get(self.url, {"tab": "nope"})), ["Ada"])
+
+    def test_visit_and_contact_handled_and_download(self):
+        self.client.force_login(self.ba1)
+        mine = reverse("church:website_request_handled", args=[self.v1.pk])
+        theirs = reverse("church:website_request_handled", args=[self.v2.pk])
+        self.assertEqual(self.client.post(mine, {"tab": "visit", "handled": "1"}).status_code, 302)
+        self.v1.refresh_from_db()
+        self.assertTrue(self.v1.handled)
+        self.assertEqual(self.client.post(theirs, {"tab": "visit", "handled": "1"}).status_code, 404)
+        # The tab must match the message: a visit cannot be ticked through the contact tab.
+        self.assertEqual(self.client.post(mine, {"tab": "contact", "handled": "0"}).status_code, 404)
+        self.client.force_login(self.sa)
+        body = self.client.get(self.url, {"tab": "contact", "export": "csv"}).content.decode("utf-8-sig")
+        self.assertIn("Subject", body)
+        self.assertIn("Gus", body)
+        self.assertIn("'=1+1", body)
+        self.assertNotIn("Cy", body)
+        body = self.client.get(self.url, {"tab": "visit", "export": "csv"}).content.decode("utf-8-sig")
+        self.assertIn("Two kids", body)
+        self.assertNotIn("Gus", body)
 
     def test_members_and_visitors_are_kept_out(self):
         self.assertEqual(self.client.get(self.url).status_code, 302)

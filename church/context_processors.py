@@ -3,11 +3,10 @@ from .services import unread_count
 
 
 def _open_website_requests(user):
-    """Unhandled shuttle requests and cell sign-ups this user may see (sidebar badge)."""
-    from .views import website_requests
+    """Unhandled website form messages this user may see (sidebar badge)."""
+    from .views import REQUEST_TABS, website_requests
 
-    return (website_requests(user, "shuttle").filter(handled=False).count()
-            + website_requests(user, "cell").filter(handled=False).count())
+    return sum(website_requests(user, tab).filter(handled=False).count() for tab in REQUEST_TABS)
 
 
 def dashboard_nav(request):
@@ -79,7 +78,7 @@ def dashboard_nav(request):
                     ("church:gallery_manage", "Gallery", "stories", None, "gallery"),
                     (
                         "church:website_requests",
-                        "Shuttle & Cell Requests",
+                        "Website Requests",
                         "clip",
                         open_requests or None,
                         "website-requests",
@@ -228,7 +227,7 @@ def dashboard_nav(request):
                     ),
                     (
                         "church:website_requests",
-                        "Shuttle & Cell Requests",
+                        "Website Requests",
                         "clip",
                         _open_website_requests(user) or None,
                         "website-requests",
