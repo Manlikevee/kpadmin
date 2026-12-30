@@ -1,5 +1,5 @@
 """Public website views (standard Django views + templates)."""
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from django.contrib import messages
@@ -103,8 +103,12 @@ class HomeView(Page):
         today = timezone.localdate()
         upcoming_events = []
         countdown_events = []
+        # Compare against the start of today as a full date and time. A date-only
+        # lookup (start_at__date) needs the database's time zone tables, which the
+        # live MySQL server does not have, so one-off events were being left out.
+        start_of_today = timezone.make_aware(datetime.combine(today, time.min))
         scheduled = public_events().filter(
-            Q(start_at__date__gte=today) | ~Q(repeat=Event.Repeat.NONE)
+            Q(start_at__gte=start_of_today) | ~Q(repeat=Event.Repeat.NONE)
         )
         for event in scheduled:
             if event.repeat == Event.Repeat.NONE and timezone.localtime(event.start_at).date() == today:

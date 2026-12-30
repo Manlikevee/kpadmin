@@ -72,3 +72,21 @@ class SpotlightOnHomepageTests(TestCase):
         r = self.client.get(reverse("core:home"))
         self.assertEqual(r.status_code, 200)
         self.assertNotContains(r, 'class="kp-spot"')
+
+
+@mock.patch("core.views.visible_sermons", return_value=(None, []))
+@mock.patch("core.views.get_service", return_value=None)
+class OneOffEventsOnHomepageTests(TestCase):
+    """One-off events must reach the countdown and "What's coming up" on every database."""
+
+    def test_one_off_event_is_in_the_countdown_and_the_upcoming_list(self, *_):
+        make_event("Weekly thing", timedelta(days=3), flyer="", repeat=Event.Repeat.WEEKLY)
+        make_event("Cross Over Service", timedelta(days=1), flyer="")
+        r = self.client.get(reverse("core:home"))
+        self.assertEqual(r.context["next_event"]["title"], "Cross Over Service")
+        self.assertIn("Cross Over Service", [e.title for e in r.context["events"]])
+
+    def test_yesterdays_one_off_event_is_not_shown(self, *_):
+        make_event("Old one", timedelta(days=-2), flyer="")
+        r = self.client.get(reverse("core:home"))
+        self.assertIsNone(r.context["next_event"])
