@@ -2,6 +2,7 @@ from django.urls import path
 
 from . import views as v
 from .attendance import AttendanceView
+from .followup import CampusMemberDetail, CampusMembers, FollowUpToggle
 
 app_name = "church"
 
@@ -27,6 +28,10 @@ urlpatterns = [
     path("members/<int:pk>/delete/", v.MemberDelete.as_view(), name="member_delete"),
     # attendance
     path("attendance/", AttendanceView.as_view(), name="attendance"),
+    # follow-up personnel
+    path("campus-members/", CampusMembers.as_view(), name="campus_members"),
+    path("campus-members/<int:pk>/", CampusMemberDetail.as_view(), name="campus_member"),
+    path("workers/<int:pk>/follow-up/", FollowUpToggle.as_view(), name="worker_follow_up"),
     # workers + applications
     path("workers/", v.WorkersView.as_view(), name="workers"),
     path("workers/applications/", v.WorkersView.as_view(tab="apps"), name="applications"),

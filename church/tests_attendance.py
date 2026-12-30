@@ -25,11 +25,14 @@ class AttendanceCase(TestCase):
         self.sa = make_user("super@example.org", User.Role.SUPER_ADMIN)
         self.ba1 = make_user("ba1@example.org", User.Role.BRANCH_ADMIN)
         self.ba2 = make_user("ba2@example.org", User.Role.BRANCH_ADMIN)
-        self.worker = make_user("worker@example.org", User.Role.WORKER)
+        # "worker" here is on the follow-up team; plain_worker serves at Luton but is not.
+        self.worker = make_user("worker@example.org", User.Role.FOLLOW_UP)
+        self.plain_worker = make_user("plain@example.org", User.Role.WORKER)
         self.plain = make_user("mem@example.org")
         self.luton = make_branch("Luton", self.ba1, service_times="Tuesday 6:30 PM\nSunday 10:00 AM")
         self.hq = make_branch("Peterborough", self.ba2)
         WorkerAssignment.objects.create(user=self.worker, branch=self.luton)
+        WorkerAssignment.objects.create(user=self.plain_worker, branch=self.luton)
         self.ada = Member.objects.create(full_name="Ada Obi", branch=self.luton)
         self.ben = Member.objects.create(full_name="Ben Cole", branch=self.luton)
         self.gone = Member.objects.create(full_name="Gone Away", branch=self.luton, status=Member.Status.INACTIVE)
@@ -60,6 +63,12 @@ class AttendancePageTests(AttendanceCase):
         self.assertEqual(self.post(self.plain, self.today, {self.ada: "present"}).status_code, 403)
         self.assertEqual(Attendance.objects.count(), 0)
 
+    def test_plain_worker_is_kept_out(self):
+        self.client.force_login(self.plain_worker)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.assertEqual(self.post(self.plain_worker, self.today, {self.ada: "present"}).status_code, 403)
+        self.assertEqual(Attendance.objects.count(), 0)
+
     def test_page_lists_only_that_campus_active_members(self):
         self.client.force_login(self.ba1)
         r = self.client.get(self.url)
@@ -76,14 +85,15 @@ class AttendancePageTests(AttendanceCase):
         self.assertContains(r, "Hq Person")
 
     def test_worker_without_a_campus_sees_a_plain_message(self):
-        loose = make_user("loose@example.org", User.Role.WORKER)
+        loose = make_user("loose@example.org", User.Role.FOLLOW_UP)
         self.client.force_login(loose)
         r = self.client.get(self.url)
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, "No campus to mark yet")
 
     def test_sidebar_link_for_staff_roles_only(self):
-        for user, shown in ((self.sa, True), (self.ba1, True), (self.worker, True), (self.plain, False)):
+        for user, shown in ((self.sa, True), (self.ba1, True), (self.worker, True), (self.plain_worker, False),
+                            (self.plain, False)):
             self.client.force_login(user)
             r = self.client.get(reverse("church:home"), follow=True)
             (self.assertContains if shown else self.assertNotContains)(r, f'href="{self.url}"')
@@ -171,9 +181,9 @@ class PastServiceTests(AttendanceCase):
         self.assertEqual(self.post(self.ba2, self.yesterday, {self.ada: "present"}).status_code, 403)
         self.assertEqual(self.record(self.ada, self.yesterday).status, S.ABSENT)
 
-    def test_campus_admin_who_only_serves_elsewhere_cannot_correct_there(self):
+    def test_campus_admin_who_only_serves_elsewhere_has_no_access_there(self):
         WorkerAssignment.objects.create(user=self.ba2, branch=self.luton)
-        self.assertEqual(self.post(self.ba2, self.today, {self.ben: "present"}).status_code, 302)
+        self.assertEqual(self.post(self.ba2, self.today, {self.ben: "present"}).status_code, 403)
         self.assertEqual(self.post(self.ba2, self.yesterday, {self.ada: "present"}).status_code, 403)
 
     def test_a_mark_can_be_cleared_back_to_not_marked(self):

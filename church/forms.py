@@ -333,6 +333,9 @@ class WorkerAssignmentForm(forms.ModelForm):
         self.fields["ministry"].required = False
         self.fields["title"].label = "Responsibility"
 
+    follow_up = forms.BooleanField(
+        required=False, label="Follow-up team (can see this campus's members and mark attendance)")
+
     def clean(self):
         data = super().clean()
         branch, ministry = data.get("branch"), data.get("ministry")
@@ -347,7 +350,10 @@ class WorkerAssignmentForm(forms.ModelForm):
             user=d["user"], branch=d["branch"], ministry=d.get("ministry"),
             defaults={"title": d.get("title", ""), "is_active": d.get("is_active", True)})
         person = d["user"]
-        if person.role == User.Role.MEMBER:
+        if d.get("follow_up") and person.role in (User.Role.MEMBER, User.Role.WORKER):
+            person.role = User.Role.FOLLOW_UP
+            person.save(update_fields=["role"])
+        elif person.role == User.Role.MEMBER:
             person.role = User.Role.WORKER
             person.save(update_fields=["role"])
         return assignment

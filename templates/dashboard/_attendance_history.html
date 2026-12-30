@@ -1,0 +1,7 @@
+<div class="card" id="attendance" style="margin-top:14px"><h2>Attendance</h2>
+{% if attendance.records %}<p class="s">{{ attendance.total }} service{{ attendance.total|pluralize }} recorded</p>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="tag ok">Present {{ attendance.present }}</span><span class="tag bad">Absent {{ attendance.absent }}</span><span class="tag w">Confirmed {{ attendance.confirmed }}</span></div>
+<div class="scroll"><table class="tbl"><thead><tr><th>Date</th><th>Status</th><th>Service</th><th>Campus</th><th>Marked by</th></tr></thead><tbody>
+{% for a in attendance.records %}<tr><td>{{ a.service_date|date:"D j M Y" }}</td><td><span class="tag {% if a.status == 'present' %}ok{% elif a.status == 'absent' %}bad{% elif a.status == 'confirmed' %}w{% endif %}">{{ a.get_status_display }}</span></td><td>{{ a.service_name }}</td><td>{{ a.branch.name }}</td><td>{{ a.marked_by.display_name|default:"—" }}<small style="display:block;color:var(--muted);font-weight:400">{{ a.marked_at|date:"j M Y, H:i" }}</small></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<p class="s">No attendance has been marked for this member yet.</p>{% endif %}</div>

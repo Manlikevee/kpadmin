@@ -1,7 +1,7 @@
 """Attendance: who may mark it, which services a campus has on a date, and the page itself.
 
 Rules (from the church):
-- Main admins, campus admins and workers can mark attendance for their own campus.
+- Main admins, campus admins and follow-up personnel can mark attendance for their own campus.
 - Only campus admins and main admins can change a service that has already passed.
 - Before the day of a service a member can only be "Confirmed" (or left "Not marked");
   "Present" and "Absent" are for the day itself and afterwards.
@@ -45,7 +45,7 @@ def marking_branches(user):
     ids = set()
     if user.is_branch_admin:
         ids.update(branches_for(user).values_list("pk", flat=True))
-    if user.is_branch_admin or user.is_worker:
+    if user.is_follow_up:
         ids.update(WorkerAssignment.objects.filter(user=user, is_active=True).values_list("branch_id", flat=True))
     return Branch.objects.filter(pk__in=ids)
 
@@ -165,7 +165,7 @@ class AttendanceView(LoginRequiredMixin, View):
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
             self.branches = marking_branches(request.user).order_by("name")
-            is_staff = request.user.is_super_admin or request.user.is_branch_admin or request.user.is_worker
+            is_staff = request.user.is_super_admin or request.user.is_branch_admin or request.user.is_follow_up
             if not is_staff:
                 raise PermissionDenied
         return super().dispatch(request, *args, **kwargs)

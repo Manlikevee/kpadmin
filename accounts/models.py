@@ -9,6 +9,7 @@ class User(AbstractUser):
         SUPER_ADMIN = "super_admin", "Super Admin"
         BRANCH_ADMIN = "branch_admin", "Branch Admin"
         WORKER = "worker", "Worker"
+        FOLLOW_UP = "follow_up", "Follow-up"
         MEMBER = "member", "Member"
 
     email = models.EmailField("email address", unique=True)
@@ -35,7 +36,12 @@ class User(AbstractUser):
 
     @property
     def is_worker(self):
-        return self.role == self.Role.WORKER
+        # Follow-up personnel are workers with extra access to their campus's members and attendance.
+        return self.role in (self.Role.WORKER, self.Role.FOLLOW_UP)
+
+    @property
+    def is_follow_up(self):
+        return self.role == self.Role.FOLLOW_UP
 
     @property
     def is_staff_role(self):
@@ -45,6 +51,8 @@ class User(AbstractUser):
     def has_role(self, *roles):
         """True if the user holds one of ``roles``. Super admins pass every check."""
         if self.is_super_admin:
+            return True
+        if self.role == self.Role.FOLLOW_UP and self.Role.WORKER in roles:
             return True
         return self.role in roles
 
