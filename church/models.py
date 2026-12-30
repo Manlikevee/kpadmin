@@ -638,3 +638,45 @@ class Note(TimeStamped):
 
     def __str__(self):
         return self.title or "Untitled note"
+
+
+class Attendance(TimeStamped):
+    """One member's attendance at one service of a campus.
+
+    A service is either an event from the Events list (``event`` set,
+    ``service_key`` = ``event-<id>``) or the campus's regular service on that
+    date (``service_key`` = ``regular``). A member with no row for a service
+    counts as "Not marked".
+    """
+
+    REGULAR = "regular"
+
+    class Status(models.TextChoices):
+        CONFIRMED = "confirmed", "Confirmed"
+        PRESENT = "present", "Present"
+        ABSENT = "absent", "Absent"
+        NOT_MARKED = "not_marked", "Not marked"
+
+    member = models.ForeignKey(Member, on_delete=models.CASCADE, related_name="attendance")
+    branch = models.ForeignKey(Branch, on_delete=models.CASCADE, related_name="attendance")
+    service_date = models.DateField(db_index=True)
+    event = models.ForeignKey(Event, null=True, blank=True, on_delete=models.SET_NULL, related_name="attendance")
+    service_key = models.CharField(max_length=40, default=REGULAR)
+    service_name = models.CharField(max_length=200, blank=True)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.NOT_MARKED, db_index=True)
+    marked_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    marked_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-service_date", "service_name", "member__full_name"]
+        verbose_name_plural = "attendance"
+        constraints = [
+            models.UniqueConstraint(fields=["member", "branch", "service_date", "service_key"],
+                                    name="uniq_attendance_member_service"),
+        ]
+        indexes = [
+            models.Index(fields=["branch", "service_date"], name="attendance_branch_date_idx"),
+        ]
+
+    def __str__(self):
+        return f"{self.member} — {self.service_date:%d %b %Y} — {self.get_status_display()}"

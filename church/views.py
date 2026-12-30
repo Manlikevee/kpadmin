@@ -35,6 +35,7 @@ from push_notifications.services import send_push_to_user
 from sermons.youtube import get_service
 
 from . import forms, services
+from .attendance import attendance_summary
 from .crud import ManagedDeleteView, ManagedDetailView, ManagedFormView, ManagedListView
 from .forms import NoteForm, PushNotificationForm
 from .models import (Announcement, Branch, Devotional, Event, GivingRecord, Member, Ministry,
@@ -338,6 +339,11 @@ class MemberList(MemberMixin, ManagedListView):
 class MemberDetail(MemberMixin, ManagedDetailView):
     template_name = "dashboard/member-detail.html"
     context_object_name = "member"
+
+    def get_context_data(self, **kw):
+        ctx = super().get_context_data(**kw)
+        ctx["attendance"] = attendance_summary(self.object)
+        return ctx
 
 
 class MemberForm(MemberMixin, ManagedFormView):

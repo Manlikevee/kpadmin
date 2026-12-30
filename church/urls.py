@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import views as v
+from .attendance import AttendanceView
 
 app_name = "church"
 
@@ -24,6 +25,8 @@ urlpatterns = [
     path("members/<int:pk>/", v.MemberDetail.as_view(), name="member_detail"),
     path("members/<int:pk>/edit/", v.MemberForm.as_view(), name="member_edit"),
     path("members/<int:pk>/delete/", v.MemberDelete.as_view(), name="member_delete"),
+    # attendance
+    path("attendance/", AttendanceView.as_view(), name="attendance"),
     # workers + applications
     path("workers/", v.WorkersView.as_view(), name="workers"),
     path("workers/applications/", v.WorkersView.as_view(tab="apps"), name="applications"),

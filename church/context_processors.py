@@ -60,6 +60,7 @@ def dashboard_nav(request):
                 [
                     ("church:branches", "Campuses", "branch", None, "branches"),
                     ("church:members", "Members", "members", None, "members"),
+                    ("church:attendance", "Attendance", "clip", None, "attendance"),
                     ("church:workers", "Workers", "worker", None, "workers"),
                     (
                         "church:ministries",
@@ -217,6 +218,7 @@ def dashboard_nav(request):
                 "My campus",
                 [
                     ("church:members", "Members", "members", None, "members"),
+                    ("church:attendance", "Attendance", "clip", None, "attendance"),
                     ("church:workers", "Workers", "worker", None, "workers"),
                     (
                         "church:applications",
@@ -280,6 +282,7 @@ def dashboard_nav(request):
                         None,
                         "worker-dashboard",
                     ),
+                    ("church:attendance", "Attendance", "clip", None, "attendance"),
                     (
                         "church:my_notifications",
                         "Notifications",

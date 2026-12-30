@@ -110,3 +110,10 @@ class NewsletterSubscriberAdmin(admin.ModelAdmin):
 
 admin.site.register(models.NotificationRead)
 
+
+@admin.register(models.Attendance)
+class AttendanceAdmin(admin.ModelAdmin):
+    list_display = ("member", "branch", "service_date", "service_name", "status", "marked_by")
+    list_filter = ("branch", "status", "service_date")
+    search_fields = ("member__full_name", "service_name")
+    raw_id_fields = ("member", "event", "marked_by")
