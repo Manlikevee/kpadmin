@@ -1,0 +1,109 @@
+```django
+{% extends "website/base.html" %}
+{% load static %}
+
+{% block title %}{{ devotional.title }} · KP Global{% endblock %}
+{% block description %}{{ devotional.title }} - Daily devotional from KP Global.{% endblock %}
+
+{% block content %}
+
+<section class="phero dk">
+    <div class="wrap">
+        <div class="crumbs">
+            <a href="{% url 'core:home' %}">Home</a>
+            <span>/</span>
+            <a href="{% url 'core:devotionals' %}">Devotionals</a>
+            <span>/</span>
+            <span>{{ devotional.title }}</span>
+        </div>
+
+        <h1>{{ devotional.title }}</h1>
+
+        <p class="lead">
+            A daily word of encouragement and spiritual inspiration.
+        </p>
+    </div>
+</section>
+
+<section class="sec">
+    <div class="narrow">
+
+        <p class="meta">
+            {{ devotional.date|date:"l, j F Y" }}
+            {% if devotional.read_minutes %}
+                · {{ devotional.read_minutes }} minute read
+            {% endif %}
+        </p>
+
+        <h2 style="margin: 8px 0 28px;">
+            {{ devotional.title }}
+        </h2>
+
+        <div class="prose">
+
+            {% if devotional.scripture_text %}
+                <blockquote>
+                    {{ devotional.scripture_text|linebreaksbr }}
+
+                    {% if devotional.scripture_ref %}
+                        <br>
+                        <small style="font-family:var(--body); font-size:1rem; letter-spacing:0; color:var(--muted);">
+                            {{ devotional.scripture_ref }}
+                        </small>
+                    {% endif %}
+                </blockquote>
+            {% endif %}
+
+            {{ devotional.body|linebreaks }}
+
+        </div>
+
+        <div style="margin-top:40px;">
+            <a href="{% url 'core:devotionals' %}" class="btn">
+                ← Back to devotionals
+            </a>
+        </div>
+
+    </div>
+</section>
+
+{% if alldevotionals %}
+<section class="sec alt">
+    <div class="wrap">
+
+        <div class="sec-head">
+            <h2>More devotionals</h2>
+            <p>Continue growing through God's Word.</p>
+        </div>
+
+        <div class="dlist">
+
+            {% for d in alldevotionals %}
+                <a class="drow" href="{% url 'core:devotional-detail' d.pk %}">
+
+                    <span class="d">
+                        {{ d.date|date:"j M" }}
+                    </span>
+
+                    <div>
+                        <h3>{{ d.title }}</h3>
+                        <div class="meta">
+                            {{ d.scripture_ref }}
+                        </div>
+                    </div>
+
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                    </svg>
+
+                </a>
+            {% endfor %}
+
+        </div>
+
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+```

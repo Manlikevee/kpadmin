@@ -334,6 +334,23 @@ class DevotionalsView(Page):
                    .exclude(pk=today.pk if today else None)[:12])
         return ctx
 
+def DevotionalDetail(request, pk):
+    devotional = get_object_or_404(
+        Devotional,
+        pk=pk,
+        is_published=True
+    )
+
+    alldevotionals = Devotional.objects.filter(
+        is_published=True
+    ).exclude(
+        pk=pk
+    ).order_by('-date')[:20]
+
+    return render(request, "website/devotional-detail.html", {
+        "devotional": devotional,
+        "alldevotionals": alldevotionals,
+    })
 
 class FormPage(View):
     """Public form -> save -> message -> redirect (post/redirect/get)."""
