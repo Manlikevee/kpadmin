@@ -20,7 +20,8 @@ class AttendanceCase(TestCase):
     def setUp(self):
         self.url = reverse("church:attendance")
         self.today = timezone.localdate()
-        self.yesterday = self.today - timedelta(days=1)
+        # A service that is firmly in the past (two days back, so the "finish by noon" window is over).
+        self.yesterday = self.today - timedelta(days=2)
         self.tomorrow = self.today + timedelta(days=1)
         self.sa = make_user("super@example.org", User.Role.SUPER_ADMIN)
         self.ba1 = make_user("ba1@example.org", User.Role.BRANCH_ADMIN)
@@ -48,6 +49,10 @@ class AttendanceCase(TestCase):
             data[f"orig_{m.pk}"] = now or "not_marked"
             data[f"status_{m.pk}"] = s
         return self.client.post(self.url, data)
+
+    def at(self, year, month, day, hour, minute=0):
+        moment = datetime(year, month, day, hour, minute, tzinfo=dt_timezone.utc)
+        return mock.patch("django.utils.timezone.now", return_value=moment)
 
     def record(self, member, day, service="regular"):
         return Attendance.objects.filter(member=member, service_date=day, service_key=service).first()
@@ -444,10 +449,6 @@ class SafeSavingTests(AttendanceCase):
 class CampusClockTests(AttendanceCase):
     """Each campus counts "today" on its own clock."""
 
-    def at(self, year, month, day, hour, minute=0):
-        moment = datetime(year, month, day, hour, minute, tzinfo=dt_timezone.utc)
-        return mock.patch("django.utils.timezone.now", return_value=moment)
-
     def test_nigeria_is_an_hour_ahead_of_the_uk_in_winter(self):
         abuja = make_branch("Abuja", self.ba2, country="Nigeria")
         with self.at(2027, 1, 10, 23, 30):  # 23:30 in the UK, 00:30 next day in Nigeria
@@ -464,11 +465,52 @@ class CampusClockTests(AttendanceCase):
         abuja = make_branch("Abuja", self.ba2, country="Nigeria")
         person = Member.objects.create(full_name="Abuja Person", branch=abuja)
         WorkerAssignment.objects.create(user=self.worker, branch=abuja)
-        with self.at(2027, 1, 10, 23, 30):
-            # In Abuja it is already the 11th, so the 10th is a past service for a worker there...
-            r = self.post(self.worker, datetime(2027, 1, 10).date(), {person: "present"}, branch=abuja)
-            self.assertEqual(r.status_code, 403)
-            # ...while in Luton the 10th is still today.
-            r = self.post(self.worker, datetime(2027, 1, 10).date(), {self.ada: "present"})
-            self.assertEqual(r.status_code, 302)
+        the_10th = datetime(2027, 1, 10).date()
+        with self.at(2027, 1, 11, 11, 30):
+            # 12:30 in Abuja on the 11th: the 10th is locked for follow-up personnel there...
+            self.assertEqual(self.post(self.worker, the_10th, {person: "present"}, branch=abuja).status_code, 403)
+            # ...while in Luton it is 11:30, still inside the time to finish the 10th.
+            self.assertEqual(self.post(self.worker, the_10th, {self.ada: "present"}).status_code, 302)
         self.assertEqual(Attendance.objects.count(), 1)
+
+
+class FinishByNoonTests(AttendanceCase):
+    """Follow-up personnel may finish yesterday's service until 12 noon; then it locks."""
+
+    def setUp(self):
+        super().setUp()
+        self.service = datetime(2027, 1, 10).date()
+
+    def test_just_after_midnight_they_can_still_mark_last_nights_service(self):
+        with self.at(2027, 1, 11, 0, 30):
+            r = self.post(self.worker, self.service, {self.ada: "present"})
+            self.assertEqual(r.status_code, 302)
+            self.assertContains(self.client.get(r.url), "until 12 noon today")
+        self.assertEqual(self.record(self.ada, self.service).status, S.PRESENT)
+
+    def test_at_1159_yes_at_noon_no(self):
+        with self.at(2027, 1, 11, 11, 59):
+            self.assertEqual(self.post(self.worker, self.service, {self.ada: "present"}).status_code, 302)
+        with self.at(2027, 1, 11, 12, 0):
+            self.assertEqual(self.post(self.worker, self.service, {self.ben: "present"}).status_code, 403)
+            page = self.client.get(self.url, {"branch": self.luton.pk, "date": self.service.isoformat()})
+            self.assertContains(page, "to read only")
+        self.assertIsNone(self.record(self.ben, self.service))
+
+    def test_two_days_back_is_locked_even_in_the_morning(self):
+        with self.at(2027, 1, 12, 9, 0):
+            self.assertEqual(self.post(self.worker, self.service, {self.ada: "present"}).status_code, 403)
+
+    def test_noon_follows_the_uk_summer_clock(self):
+        service = datetime(2027, 7, 10).date()
+        with self.at(2027, 7, 11, 10, 30):  # 11:30 UK summer time
+            self.assertEqual(self.post(self.worker, service, {self.ada: "present"}).status_code, 302)
+        with self.at(2027, 7, 11, 11, 0):   # 12:00 UK summer time
+            self.assertEqual(self.post(self.worker, service, {self.ben: "present"}).status_code, 403)
+
+    def test_campus_admin_is_never_locked_and_plain_workers_never_let_in(self):
+        with self.at(2027, 1, 11, 15, 0):
+            self.assertEqual(self.post(self.ba1, self.service, {self.ada: "present"}).status_code, 302)
+        with self.at(2027, 1, 11, 0, 30):
+            self.assertEqual(self.post(self.plain_worker, self.service, {self.ben: "present"}).status_code, 403)
+            self.assertEqual(self.post(self.ba2, self.service, {self.ben: "present"}).status_code, 403)

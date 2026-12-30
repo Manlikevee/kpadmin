@@ -22,6 +22,7 @@
 <div class="at-sum"><span class="tag">{{ service.name }} · {{ day|date:"l j F Y" }}</span><span class="tag ok">Present {{ counts.present }}</span><span class="tag w">Confirmed {{ counts.confirmed }}</span><span class="tag bad">Absent {{ counts.absent }}</span><span class="tag">Not marked {{ counts.not_marked }}</span></div>
 
 {% if not editable %}<div class="at-note">This service has passed. Only a campus admin or the main admin can change it, so it is shown here to read only.</div>
+{% elif finishing %}<div class="at-note">You can finish marking this service until 12 noon today. After that, only a campus admin or the main admin can change it.</div>
 {% elif is_past %}<div class="at-note">This service has passed. You are correcting a past record; your name is saved against each change.</div>
 {% elif is_future %}<div class="at-note">This service has not happened yet. You can mark members as Confirmed now, then Present or Absent on the day.</div>{% endif %}
 

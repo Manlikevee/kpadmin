@@ -2,7 +2,8 @@
 
 Rules (from the church):
 - Main admins, campus admins and follow-up personnel can mark attendance for their own campus.
-- Only campus admins and main admins can change a service that has already passed.
+- Follow-up personnel can finish marking a service until 12 noon the next day (campus time).
+  After that, only campus admins and main admins can change it.
 - Before the day of a service a member can only be "Confirmed" (or left "Not marked");
   "Present" and "Absent" are for the day itself and afterwards.
 """
@@ -30,6 +31,7 @@ MAX_DAYS_BACK = 366 * 5
 # Campuses outside the site's own time zone, found by words in the campus's
 # country, city or name. Anything else uses the site setting (UK time). Daylight
 # saving is handled by the zone itself.
+FINISH_BY_HOUR = 12  # follow-up personnel may finish yesterday's service until this hour
 CAMPUS_TIME_ZONES = (("nigeria", "Africa/Lagos"), ("abuja", "Africa/Lagos"), ("lagos", "Africa/Lagos"))
 S = Attendance.Status
 BEFORE_SERVICE_STATUSES = (S.CONFIRMED, S.NOT_MARKED)
@@ -61,18 +63,29 @@ def can_correct_past(user, branch):
 
 def can_change(user, branch, service_date, today=None):
     today = today or campus_today(branch)
-    if service_date < today:
+    if service_date < today and not finishing_yesterday(branch, service_date):
         return can_correct_past(user, branch)
     return can_mark(user, branch)
 
 
-def campus_today(branch):
-    """Today's date on the campus's own clock."""
+def campus_now(branch):
+    """The current date and time on the campus's own clock."""
     text = f"{branch.country} {branch.city} {branch.name}".lower()
     zone = next((tz for word, tz in CAMPUS_TIME_ZONES if word in text), None)
     if zone is None:
-        return timezone.localdate()
-    return timezone.now().astimezone(ZoneInfo(zone)).date()
+        return timezone.localtime(timezone.now())
+    return timezone.now().astimezone(ZoneInfo(zone))
+
+
+def campus_today(branch):
+    """Today's date on the campus's own clock."""
+    return campus_now(branch).date()
+
+
+def finishing_yesterday(branch, service_date):
+    """True while yesterday's service can still be finished by the people who mark it."""
+    now = campus_now(branch)
+    return service_date == now.date() - timedelta(days=1) and now.hour < FINISH_BY_HOUR
 
 
 # ---------------------------------------------------------------- services
@@ -231,6 +244,8 @@ class AttendanceView(LoginRequiredMixin, View):
         choices = [(s.value, s.label) for s in S]
         ctx.update({
             "rows": rows, "counts": counts, "editable": editable, "is_past": day < today, "is_future": before,
+            "finishing": editable and day < today and not can_correct_past(request.user, branch),
+            "finish_by_hour": FINISH_BY_HOUR,
             "choices": choices,
             "locked_values": [S.PRESENT.value, S.ABSENT.value] if before else [],
             "quick_dates": recent_service_dates(branch, today),
