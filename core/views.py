@@ -21,6 +21,7 @@ from sermons.youtube import get_service
 from .forms import CellSignupForm, ContactForm, PublicPrayerForm, PublicPraiseForm, ShuttleRequestForm, VisitForm
 from .shuttle_pickups import pickup_groups
 from .shuttle_sheet import send_booking
+from .spotlight import spotlight_event
 
 
 def public_events():
@@ -140,6 +141,7 @@ class HomeView(Page):
             events=sorted(upcoming_events, key=lambda event: event.start_at)[:4],
             weekly_events=public_events().filter(repeat=Event.Repeat.WEEKLY).order_by("start_at"),
             countdown_events=countdown_events,
+            spotlight=spotlight_event(now),
             next_event=countdown_events[0] if countdown_events else None,
             site_timezone=timezone.get_current_timezone_name(),
             devotional=todays_devotional(),
