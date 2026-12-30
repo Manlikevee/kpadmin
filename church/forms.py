@@ -104,10 +104,18 @@ class MemberForm(ScopedForm):
 
     class Meta:
         model = Member
-        fields = ("full_name", "email", "phone", "branch", "joined_on", "notes", "status")
+        fields = ("full_name", "email", "phone", "branch", "joined_on", "date_of_birth", "address", "cell_group",
+                  "notes", "status")
         widgets = {"notes": forms.Textarea(attrs={"rows": 3})}
 
     joined_on = date_field(label="Joined on")
+    date_of_birth = date_field(required=False, label="Birth date")
+
+    def clean_date_of_birth(self):
+        born = self.cleaned_data.get("date_of_birth")
+        if born and born > timezone.localdate():
+            raise forms.ValidationError("The birth date cannot be in the future.")
+        return born
 
 
 class MinistryForm(ScopedForm):
