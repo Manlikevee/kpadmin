@@ -1,0 +1,16 @@
+/* Homepage: spotlight for the next big event, with its flyer (Tunmise, 30 Dec 2026).
+   Self-contained: uses the site's existing colour variables and changes no existing rule. */
+.kp-spot { padding: clamp(28px, 5vw, 56px) 0; background: var(--sunk); border-bottom: 1px solid var(--line) }
+.kp-spot__in { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); align-items: center }
+.kp-spot__flyer { display: block; border-radius: 18px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); line-height: 0 }
+.kp-spot__flyer img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: contain }
+.kp-spot__flyer:focus-visible { outline: 3px solid var(--brand); outline-offset: 4px }
+.kp-spot__label { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--deep) }
+.kp-spot__txt h2 { margin: 0; font-family: var(--display); font-size: clamp(28px, 4.2vw, 46px); line-height: 1.08; overflow-wrap: anywhere }
+.kp-spot__meta { margin: 14px 0 0; color: var(--muted); font-size: 17px; line-height: 1.5; overflow-wrap: anywhere }
+.kp-spot__go { margin: 22px 0 0 }
+@media (max-width: 760px) {
+  .kp-spot__in { grid-template-columns: minmax(0, 1fr) }
+  .kp-spot__meta { font-size: 16px }
+  .kp-spot__go .btn { width: 100% }
+}

@@ -1,0 +1,12 @@
+{% comment %}Homepage spotlight (Tunmise): the next one-off event that has a flyer. Hidden when there is none.{% endcomment %}
+{% if spotlight %}<section class="kp-spot" aria-labelledby="kpSpotTitle" data-reveal>
+    <div class="wrap kp-spot__in">
+        <a class="kp-spot__flyer" href="{% url 'core:event' spotlight.pk %}"><img src="{{ spotlight.flyer.url }}" alt="{{ spotlight.title }} flyer" decoding="async"></a>
+        <div class="kp-spot__txt">
+            <p class="kp-spot__label">Coming up</p>
+            <h2 id="kpSpotTitle">{{ spotlight.title }}</h2>
+            <p class="kp-spot__meta">{{ spotlight.start_at|date:"l j F Y" }} · {{ spotlight.start_at|time:"g:i A" }}{% if spotlight.location %}<br>{{ spotlight.location }}{% endif %}</p>
+            <p class="kp-spot__go"><a class="btn btn-p" href="{% url 'core:event' spotlight.pk %}">Event details</a></p>
+        </div>
+    </div>
+</section>{% endif %}
