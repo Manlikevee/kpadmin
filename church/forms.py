@@ -341,6 +341,13 @@ class WorkerAssignmentForm(forms.ModelForm):
         branch, ministry = data.get("branch"), data.get("ministry")
         if branch and ministry and ministry.branch_id not in (None, branch.pk):
             self.add_error("ministry", "That ministry belongs to a different campus.")
+        person = data.get("user")
+        if data.get("follow_up") and person and self.acting_user and not self.acting_user.is_super_admin:
+            elsewhere = (WorkerAssignment.objects.filter(user=person, is_active=True)
+                         .exclude(branch__in=branches_for(self.acting_user)).exists())
+            if elsewhere:
+                self.add_error("follow_up", "This person also serves at another campus, so only the "
+                                            "main admin can put them on the follow-up team.")
         return data
 
     def save(self, commit=True):

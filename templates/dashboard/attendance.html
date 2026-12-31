@@ -57,7 +57,7 @@ var count=document.getElementById('at-count'),base=count?count.textContent:'',di
 function tally(){var n=0;rows.forEach(function(r){if(changed(r))n++});dirty=n>0;if(count)count.textContent=n?n+' change'+(n===1?'':'s')+' not saved yet':base}
 var all=document.querySelector('[data-all]');
 if(all)all.addEventListener('click',function(){rows.forEach(function(r){var cur=r.querySelector('input:checked');if(cur&&cur.value!=='not_marked')return;var t=r.querySelector('input[type=radio][value="'+all.getAttribute('data-all')+'"]');if(t&&!t.disabled)t.checked=true});tally()});
-if(form){form.addEventListener('change',tally);window.addEventListener('pageshow',tally);
+if(form){form.addEventListener('change',tally);window.addEventListener('pageshow',function(e){if(e.persisted){location.reload();return}tally()});
 window.addEventListener('beforeunload',function(e){if(dirty){e.preventDefault();e.returnValue=''}});
 form.addEventListener('submit',function(){dirty=false;
 /* Send only the rows that were changed, packed into one field. */

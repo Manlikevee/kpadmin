@@ -184,3 +184,90 @@ class TeamSwitchTests(FollowUpCase):
         self.assertContains(r, "Add to follow-up")
         self.assertContains(r, "Remove from follow-up")
         self.assertContains(r, "Follow-up team (can see this campus")
+
+
+class OtherCampusGuardTests(FollowUpCase):
+    """The follow-up role opens every campus the person serves at, so a campus admin
+    may only change it for people who serve at their own campuses alone."""
+
+    def toggle(self, user, job):
+        self.client.force_login(user)
+        return self.client.post(reverse("church:worker_follow_up", args=[job.pk]), follow=True)
+
+    def role(self, user):
+        user.refresh_from_db()
+        return user.role
+
+    def test_campus_admin_cannot_give_it_to_someone_who_also_serves_elsewhere(self):
+        WorkerAssignment.objects.create(user=self.worker, branch=self.hq)
+        response = self.toggle(self.ba1, self.worker_job)
+        self.assertEqual(self.role(self.worker), R.WORKER)
+        self.assertContains(response, "only the main admin")
+
+    def test_campus_admin_cannot_take_it_from_someone_who_also_serves_elsewhere(self):
+        WorkerAssignment.objects.create(user=self.fu, branch=self.hq)
+        self.toggle(self.ba1, self.fu_job)
+        self.assertEqual(self.role(self.fu), R.FOLLOW_UP)
+
+    def test_an_inactive_assignment_elsewhere_does_not_block(self):
+        WorkerAssignment.objects.create(user=self.worker, branch=self.hq, is_active=False)
+        self.toggle(self.ba1, self.worker_job)
+        self.assertEqual(self.role(self.worker), R.FOLLOW_UP)
+
+    def test_main_admin_still_can(self):
+        WorkerAssignment.objects.create(user=self.worker, branch=self.hq)
+        self.toggle(self.sa, self.worker_job)
+        self.assertEqual(self.role(self.worker), R.FOLLOW_UP)
+
+    def test_an_admin_of_both_campuses_can(self):
+        self.hq.admins.add(self.ba1)
+        WorkerAssignment.objects.create(user=self.worker, branch=self.hq)
+        self.toggle(self.ba1, self.worker_job)
+        self.assertEqual(self.role(self.worker), R.FOLLOW_UP)
+
+    def form(self, acting, person, **extra):
+        data = {"user": person.pk, "branch": self.luton.pk, "ministry": "", "title": "", "is_active": "on"}
+        data.update(extra)
+        return WorkerAssignmentForm(data, acting_user=acting)
+
+    def test_add_worker_box_is_refused_for_someone_who_serves_elsewhere(self):
+        other = make_user("hqworker@example.org", R.WORKER)
+        WorkerAssignment.objects.create(user=other, branch=self.hq)
+        form = self.form(self.ba1, other, follow_up="on")
+        self.assertFalse(form.is_valid())
+        self.assertIn("follow_up", form.errors)
+        self.assertEqual(self.role(other), R.WORKER)
+        self.assertTrue(self.form(self.ba1, other).is_valid())            # adding them as a worker is still fine
+        self.assertTrue(self.form(self.sa, other, follow_up="on").is_valid())  # the main admin may
+
+
+class MovedMemberHistoryTests(FollowUpCase):
+    """A member who moved campus: the new campus does not see the old campus's records."""
+
+    def setUp(self):
+        super().setUp()
+        import datetime
+        day = datetime.date(2026, 11, 1)
+        Attendance.objects.create(member=self.ada, branch=self.hq, service_date=day, service_key="regular",
+                                  service_name="Old campus service", status="present", marked_by=self.ba2)
+        Attendance.objects.create(member=self.ada, branch=self.luton, service_date=day, service_key="regular",
+                                  service_name="New campus service", status="absent", marked_by=self.ba1)
+
+    def test_follow_up_page_shows_only_their_campus(self):
+        self.client.force_login(self.fu)
+        response = self.client.get(reverse("church:campus_member", args=[self.ada.pk]))
+        self.assertContains(response, "New campus service")
+        self.assertNotContains(response, "Old campus service")
+        self.assertEqual(response.context["attendance"]["total"], 1)
+
+    def test_campus_admin_page_shows_only_their_campuses(self):
+        self.client.force_login(self.ba1)
+        response = self.client.get(reverse("church:member_detail", args=[self.ada.pk]))
+        self.assertContains(response, "New campus service")
+        self.assertNotContains(response, "Old campus service")
+
+    def test_main_admin_sees_everything(self):
+        self.client.force_login(self.sa)
+        response = self.client.get(reverse("church:member_detail", args=[self.ada.pk]))
+        self.assertContains(response, "Old campus service")
+        self.assertEqual(response.context["attendance"]["total"], 2)

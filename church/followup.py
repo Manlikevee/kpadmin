@@ -12,7 +12,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 
-from accounts.access import scope_to_branches
+from accounts.access import branches_for, scope_to_branches
 from accounts.mixins import StaffRequiredMixin
 
 from .attendance import attendance_summary
@@ -56,8 +56,25 @@ class CampusMemberDetail(FollowUpRequiredMixin, View):
     def get(self, request, pk):
         member = get_object_or_404(self.members(), pk=pk)
         return render(request, "dashboard/campus-member.html", {
-            "page_id": "campus-members", "member": member, "attendance": attendance_summary(member),
+            "page_id": "campus-members", "member": member,
+            "attendance": attendance_summary(member, follow_up_branches(request.user)),
         })
+
+
+def serves_outside(acting_user, person):
+    """True when ``person`` serves at a campus ``acting_user`` does not manage.
+
+    The follow-up role opens the members of every campus the person serves at, so only
+    someone who manages all of those campuses may give it or take it away.
+    """
+    if acting_user.is_super_admin:
+        return False
+    return (WorkerAssignment.objects.filter(user=person, is_active=True)
+            .exclude(branch__in=branches_for(acting_user)).exists())
+
+
+OUTSIDE_MESSAGE = ("{name} also serves at another campus, so only the main admin can change "
+                   "their follow-up role.")
 
 
 class FollowUpToggle(StaffRequiredMixin, View):
@@ -66,6 +83,9 @@ class FollowUpToggle(StaffRequiredMixin, View):
     def post(self, request, pk):
         qs = scope_to_branches(WorkerAssignment.objects.select_related("user"), request.user)
         person = get_object_or_404(qs, pk=pk).user  # other campuses' workers give 404
+        if person.role in (User.Role.WORKER, User.Role.FOLLOW_UP) and serves_outside(request.user, person):
+            messages.error(request, OUTSIDE_MESSAGE.format(name=person.display_name))
+            return redirect("church:workers")
         if person.role == User.Role.WORKER:
             person.role = User.Role.FOLLOW_UP
             messages.success(request, f"{person.display_name} is now on the follow-up team.")

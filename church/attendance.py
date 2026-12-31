@@ -155,9 +155,15 @@ def parse_day(value, default):
         return default
 
 
-def attendance_summary(member):
-    """Totals and latest records for the member's page."""
+def attendance_summary(member, branches=None):
+    """Totals and latest records for the member's page.
+
+    ``branches`` limits it to the campuses the viewer may see, so a member who moved
+    campus does not show their old campus's records to the new one.
+    """
     marked = member.attendance.exclude(status=S.NOT_MARKED)
+    if branches is not None:
+        marked = marked.filter(branch__in=branches)
     records = marked.select_related("branch", "marked_by").order_by("-service_date", "-marked_at")
     counts = {row["status"]: row["n"] for row in marked.order_by().values("status").annotate(n=Count("pk"))}
     return {

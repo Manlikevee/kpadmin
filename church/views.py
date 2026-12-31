@@ -342,7 +342,7 @@ class MemberDetail(MemberMixin, ManagedDetailView):
 
     def get_context_data(self, **kw):
         ctx = super().get_context_data(**kw)
-        ctx["attendance"] = attendance_summary(self.object)
+        ctx["attendance"] = attendance_summary(self.object, branches_for(self.request.user))
         return ctx
 
 
