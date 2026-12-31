@@ -20,4 +20,4 @@ def spotlight_event(now=None):
     still_on = Q(end_at__gte=now) | Q(end_at__isnull=True, start_at__gte=now - SHOWN_AFTER_START)
     return (Event.objects.filter(status=Event.Status.CONFIRMED, repeat=Event.Repeat.NONE, online_only=False)
             .exclude(flyer="").exclude(flyer__isnull=True)
-            .filter(still_on).select_related("branch").order_by("start_at").first())
+            .filter(still_on).select_related("branch").order_by("start_at", "pk").first())
