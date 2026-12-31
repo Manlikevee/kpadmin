@@ -1,0 +1,6 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ member.full_name }}{% endblock %}{% block crumb %}Members{% endblock %}
+{% block content %}<a class="back" href="{% url 'church:campus_members' %}"><span data-i="back"></span>Members</a>
+<div class="dh"><div class="av lg c0">{{ member.initials }}</div><div><h1>{{ member.full_name }}</h1><div class="tags"><span class="tag {% if member.status == 'active' %}ok{% else %}w{% endif %}">{{ member.get_status_display }}</span></div></div></div>
+<div class="card"><h2>Details</h2><dl class="kv"><dt>Phone</dt><dd>{% if member.phone %}<a class="lnk" href="tel:{{ member.phone }}">{{ member.phone }}</a>{% else %}—{% endif %}</dd><dt>Email</dt><dd>{{ member.email|default:"—" }}</dd><dt>Campus</dt><dd>{{ member.branch.name }}</dd><dt>Cell group</dt><dd>{{ member.cell_group|default:"—" }}</dd><dt>Joined</dt><dd>{{ member.joined_on|date:"j F Y" }}</dd></dl></div>
+{% include "dashboard/_attendance_history.html" %}{% endblock %}

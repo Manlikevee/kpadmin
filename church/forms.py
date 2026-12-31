@@ -104,10 +104,18 @@ class MemberForm(ScopedForm):
 
     class Meta:
         model = Member
-        fields = ("full_name", "email", "phone", "branch", "joined_on", "notes", "status")
+        fields = ("full_name", "email", "phone", "branch", "joined_on", "date_of_birth", "address", "cell_group",
+                  "notes", "status")
         widgets = {"notes": forms.Textarea(attrs={"rows": 3})}
 
     joined_on = date_field(label="Joined on")
+    date_of_birth = date_field(required=False, label="Birth date")
+
+    def clean_date_of_birth(self):
+        born = self.cleaned_data.get("date_of_birth")
+        if born and born > timezone.localdate():
+            raise forms.ValidationError("The birth date cannot be in the future.")
+        return born
 
 
 class MinistryForm(ScopedForm):
@@ -325,11 +333,21 @@ class WorkerAssignmentForm(forms.ModelForm):
         self.fields["ministry"].required = False
         self.fields["title"].label = "Responsibility"
 
+    follow_up = forms.BooleanField(
+        required=False, label="Follow-up team (can see this campus's members and mark attendance)")
+
     def clean(self):
         data = super().clean()
         branch, ministry = data.get("branch"), data.get("ministry")
         if branch and ministry and ministry.branch_id not in (None, branch.pk):
             self.add_error("ministry", "That ministry belongs to a different campus.")
+        person = data.get("user")
+        if data.get("follow_up") and person and self.acting_user and not self.acting_user.is_super_admin:
+            elsewhere = (WorkerAssignment.objects.filter(user=person, is_active=True)
+                         .exclude(branch__in=branches_for(self.acting_user)).exists())
+            if elsewhere:
+                self.add_error("follow_up", "This person also serves at another campus, so only the "
+                                            "main admin can put them on the follow-up team.")
         return data
 
     def save(self, commit=True):
@@ -339,7 +357,10 @@ class WorkerAssignmentForm(forms.ModelForm):
             user=d["user"], branch=d["branch"], ministry=d.get("ministry"),
             defaults={"title": d.get("title", ""), "is_active": d.get("is_active", True)})
         person = d["user"]
-        if person.role == User.Role.MEMBER:
+        if d.get("follow_up") and person.role in (User.Role.MEMBER, User.Role.WORKER):
+            person.role = User.Role.FOLLOW_UP
+            person.save(update_fields=["role"])
+        elif person.role == User.Role.MEMBER:
             person.role = User.Role.WORKER
             person.save(update_fields=["role"])
         return assignment

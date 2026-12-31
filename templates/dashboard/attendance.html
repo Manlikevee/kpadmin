@@ -1,0 +1,68 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Attendance{% endblock %}{% block crumb %}Attendance{% endblock %}
+{% block extra_head %}
+<style>
+.at-pick{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}.at-pick label{display:grid;gap:4px;font-size:12px;color:var(--muted);font-weight:600;flex:1 1 170px;min-width:0}.at-pick select,.at-pick input{height:42px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);padding:0 12px;min-width:0;width:100%;font:inherit;font-size:14px}.at-quick{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px;align-items:center;font-size:12.5px;color:var(--muted)}.at-sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.at-note{border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);margin-bottom:14px}.at-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.at-tools .q{flex:1 1 200px;width:auto}.at-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.at-row:first-child{border-top:0}.at-row[hidden]{display:none}.at-row .who{flex:1 1 200px;min-width:0;font-weight:600}.at-by{display:block;font-weight:400;color:var(--muted);font-size:12px}.at-opts{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:13px;flex-wrap:wrap;margin:0;min-width:0}.at-opts label{position:relative;cursor:pointer}.at-opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.at-opts span{display:block;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted)}.at-opts input:focus-visible+span{outline:2px solid var(--brand);outline-offset:1px}.at-opts input:checked+span{background:var(--soft);color:var(--text)}.at-opts input[value=present]:checked+span{background:color-mix(in srgb,var(--ok) 22%,var(--panel));box-shadow:inset 0 0 0 1.5px var(--ok)}.at-opts input[value=absent]:checked+span{background:color-mix(in srgb,var(--bad) 18%,var(--panel));box-shadow:inset 0 0 0 1.5px var(--bad)}.at-opts input[value=confirmed]:checked+span{background:color-mix(in srgb,var(--warn) 22%,var(--panel));box-shadow:inset 0 0 0 1.5px var(--warn)}.at-opts input:disabled{cursor:not-allowed}.at-opts input:disabled+span{opacity:.6}.at-opts input:disabled:checked+span{opacity:1}.at-save{position:fixed;left:288px;right:0;bottom:0;z-index:15;background:var(--panel);border-top:1px solid var(--line);padding:10px 28px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap;box-shadow:0 -6px 18px rgba(0,0,0,.06)}.app.mini .at-save{left:84px}@media(max-width:860px){.at-save,.app.mini .at-save{left:0;justify-content:center;padding-inline:14px}}.at-pad{height:76px}html{scroll-padding-bottom:96px}.at-sum .tag{white-space:normal;overflow-wrap:anywhere}.at-save span{color:var(--muted);font-size:13px}
+@media(max-width:640px){.at-opts{width:100%;flex-wrap:nowrap}.at-opts label{flex:1 1 auto;text-align:center}.at-opts span{padding:11px 4px;font-size:12.5px;white-space:nowrap}.at-row .who{flex-basis:100%}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="ph"><div><h1>Attendance</h1><div class="sub">Choose a campus, a date and a service, then mark each member.</div></div></div>
+{% if not branch %}
+<div class="card"><div class="empty"><b>No campus to mark yet</b><p class="s">You are not attached to a campus. Ask the main admin to add you to your campus.</p></div></div>
+{% else %}
+<form class="at-pick" method="get">
+  <label>Campus<select name="branch">{% for b in branches %}<option value="{{ b.pk }}"{% if b.pk == branch.pk %} selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></label>
+  <label>Service date<input type="date" name="date" value="{{ day|date:'Y-m-d' }}"></label>
+  <label>Service<select name="service">{% for o in options %}<option value="{{ o.key }}"{% if o.key == service.key %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></label>
+  <button class="btn p" type="submit">Show</button>
+</form>
+{% if quick_dates %}<div class="at-quick"><span>Recent service days:</span>{% for d in quick_dates %}<a class="btn s{% if d == day %} p{% endif %}" href="?branch={{ branch.pk }}&amp;date={{ d|date:'Y-m-d' }}">{{ d|date:"D j M" }}</a>{% endfor %}</div>{% endif %}
+
+<div class="at-sum"><span class="tag">{{ service.name }} · {{ day|date:"l j F Y" }}</span><span class="tag ok">Present {{ counts.present }}</span><span class="tag w">Confirmed {{ counts.confirmed }}</span><span class="tag bad">Absent {{ counts.absent }}</span><span class="tag">Not marked {{ counts.not_marked }}</span></div>
+
+{% if not editable %}<div class="at-note">This service has passed. Only a campus admin or the main admin can change it, so it is shown here to read only.</div>
+{% elif finishing %}<div class="at-note">You can finish marking this service until 12 noon today. After that, only a campus admin or the main admin can change it.</div>
+{% elif is_past %}<div class="at-note">This service has passed. You are correcting a past record; your name is saved against each change.</div>
+{% elif is_future %}<div class="at-note">This service has not happened yet. You can mark members as Confirmed now, then Present or Absent on the day.</div>{% endif %}
+
+<div class="card" id="at" data-scope>
+{% if rows %}
+<div class="at-tools"><input class="q" type="search" id="at-q" placeholder="Search members…" aria-label="Search members">{% if editable and not is_future %}<button class="btn s" type="button" data-all="present">Mark all not marked as Present</button>{% endif %}</div>
+<form method="post" id="at-form">{% csrf_token %}
+  <input type="hidden" name="branch" value="{{ branch.pk }}"><input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}"><input type="hidden" name="service" value="{{ service.key }}">
+  <div id="at-rows">
+  {% for row in rows %}<div class="at-row" data-name="{{ row.member.full_name|lower }}">
+    <div class="who"><div class="av c{{ forloop.counter0|divisibleby:2|yesno:'0,1' }}">{{ row.member.initials }}</div><div>{{ row.member.full_name }}{% if row.record and row.record.status != "not_marked" %}<span class="at-by">Marked by {{ row.record.marked_by.display_name|default:"a removed account" }}, {{ row.record.marked_at|date:"j M, H:i" }}</span>{% endif %}</div></div>
+    {% if editable %}<input type="hidden" name="orig_{{ row.member.pk }}" value="{{ row.status }}">{% endif %}<fieldset class="at-opts"{% if not editable %} disabled{% endif %}><legend class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Attendance for {{ row.member.full_name }}</legend>
+    {% for value, label in choices %}<label><input type="radio" name="status_{{ row.member.pk }}" value="{{ value }}"{% if value == row.status %} checked{% endif %}{% if value in locked_values and value != row.status %} disabled{% endif %}><span>{{ label }}</span></label>{% endfor %}
+    </fieldset>
+  </div>{% endfor %}
+  </div>
+  {% if editable %}<div class="at-pad"></div><div class="at-save"><button class="btn p" type="submit" id="at-submit">Save attendance</button><span id="at-count">{{ rows|length }} member{{ rows|length|pluralize }} at {{ branch.name }}</span></div>{% endif %}
+</form>
+{% else %}<div class="empty"><b>No members at {{ branch.name }} yet</b><p class="s">Members appear here once they are registered under this campus.</p></div>{% endif %}
+</div>
+
+{% if recent %}<div class="card" style="margin-top:14px"><h2>Recent services marked</h2><p class="s">{{ branch.name }}</p><div class="scroll"><table class="tbl"><thead><tr><th>Date</th><th>Service</th><th>Present</th><th>Absent</th><th>Confirmed</th></tr></thead><tbody>
+{% for r in recent %}<tr><td><a class="lnk" href="?branch={{ branch.pk }}&amp;date={{ r.service_date|date:'Y-m-d' }}&amp;service={{ r.service_key }}">{{ r.service_date|date:"D j M Y" }}</a></td><td>{{ r.service_name }}</td><td>{{ r.present }}</td><td>{{ r.absent }}</td><td>{{ r.confirmed }}</td></tr>{% endfor %}
+</tbody></table></div></div>{% endif %}
+{% endif %}
+{% endblock %}
+{% block extra_js %}<script>
+(function(){var q=document.getElementById('at-q'),rows=document.querySelectorAll('.at-row'),form=document.getElementById('at-form');
+if(q)q.addEventListener('input',function(){var v=q.value.trim().toLowerCase();rows.forEach(function(r){r.hidden=v&&r.getAttribute('data-name').indexOf(v)<0})});
+function changed(r){var o=r.querySelector('input[type=hidden]'),c=r.querySelector('input:checked');return o&&c&&o.value!==c.value}
+var count=document.getElementById('at-count'),base=count?count.textContent:'',dirty=false;
+function tally(){var n=0;rows.forEach(function(r){if(changed(r))n++});dirty=n>0;if(count)count.textContent=n?n+' change'+(n===1?'':'s')+' not saved yet':base}
+var all=document.querySelector('[data-all]');
+if(all)all.addEventListener('click',function(){rows.forEach(function(r){var cur=r.querySelector('input:checked');if(cur&&cur.value!=='not_marked')return;var t=r.querySelector('input[type=radio][value="'+all.getAttribute('data-all')+'"]');if(t&&!t.disabled)t.checked=true});tally()});
+if(form){form.addEventListener('change',tally);window.addEventListener('pageshow',function(e){if(e.persisted){location.reload();return}tally()});
+window.addEventListener('beforeunload',function(e){if(dirty){e.preventDefault();e.returnValue=''}});
+form.addEventListener('submit',function(){dirty=false;
+/* Send only the rows that were changed, packed into one field. */
+var out=[];rows.forEach(function(r){var o=r.querySelector('input[type=hidden]'),c=r.querySelector('input:checked');if(changed(r))out.push(o.name.slice(5)+':'+o.value+':'+c.value);r.querySelectorAll('input').forEach(function(i){i.removeAttribute('name')})});
+var h=document.createElement('input');h.type='hidden';h.name='changes';h.value=out.join(',');form.appendChild(h);
+var b=document.getElementById('at-submit');if(b){b.disabled=true;b.textContent='Saving…'}})}
+})();
+</script>{% endblock %}

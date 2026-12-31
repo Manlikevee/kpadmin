@@ -143,7 +143,7 @@ def sync_branch_admin_roles(branch, previous_admin_ids=()):
 
     User = get_user_model()
     current = set(branch.admins.values_list("pk", flat=True))
-    for user in User.objects.filter(pk__in=current, role__in=[User.Role.MEMBER, User.Role.WORKER]):
+    for user in User.objects.filter(pk__in=current, role__in=[User.Role.MEMBER, User.Role.WORKER, User.Role.FOLLOW_UP]):
         user.role = User.Role.BRANCH_ADMIN
         user.save(update_fields=["role"])
     for user in User.objects.filter(pk__in=set(previous_admin_ids) - current, role=User.Role.BRANCH_ADMIN):

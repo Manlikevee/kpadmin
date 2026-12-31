@@ -60,6 +60,7 @@ def dashboard_nav(request):
                 [
                     ("church:branches", "Campuses", "branch", None, "branches"),
                     ("church:members", "Members", "members", None, "members"),
+                    ("church:attendance", "Attendance", "clip", None, "attendance"),
                     ("church:workers", "Workers", "worker", None, "workers"),
                     (
                         "church:ministries",
@@ -217,6 +218,7 @@ def dashboard_nav(request):
                 "My campus",
                 [
                     ("church:members", "Members", "members", None, "members"),
+                    ("church:attendance", "Attendance", "clip", None, "attendance"),
                     ("church:workers", "Workers", "worker", None, "workers"),
                     (
                         "church:applications",
@@ -268,6 +270,10 @@ def dashboard_nav(request):
 
     elif user.is_worker:
         role = "worker"
+        follow_up_links = [
+            ("church:campus_members", "Members", "members", None, "campus-members"),
+            ("church:attendance", "Attendance", "clip", None, "attendance"),
+        ] if user.is_follow_up else []
 
         groups = [
             (
@@ -280,6 +286,7 @@ def dashboard_nav(request):
                         None,
                         "worker-dashboard",
                     ),
+                    *follow_up_links,
                     (
                         "church:my_notifications",
                         "Notifications",
@@ -299,7 +306,7 @@ def dashboard_nav(request):
             ),
         ]
 
-        sub, label = "Worker Portal", "Worker"
+        sub, label = "Worker Portal", "Follow-up" if user.is_follow_up else "Worker"
 
     else:
         role = "member"
