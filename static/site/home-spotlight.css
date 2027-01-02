@@ -14,3 +14,7 @@
   .kp-spot__meta { font-size: 16px }
   .kp-spot__go .btn { width: 100% }
 }
+
+/* New book block (31 Dec 2026): same layout as the spotlight, on the page's plain background so the two read as separate blocks. */
+.kp-book { background: var(--surface) }
+.kp-book__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
